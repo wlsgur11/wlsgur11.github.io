@@ -22,12 +22,16 @@ const { title, description, image = FallbackImage } = Astro.props;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<!-- 스크롤바, 폼 같은 브라우저 기본 요소도 테마를 따르게. 저장값이 없으면 시스템 설정 -->
+<meta name="color-scheme" content="light dark" />
 <script is:inline>
 	// 페인트 전에 저장된 테마 적용 (FOUC 방지). 뷰 전환 후에도 재적용.
 	function __applyTheme() {
 		document.documentElement.classList.add('js');
 		const t = localStorage.getItem('theme');
-		if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+		const pinned = t === 'dark' || t === 'light';
+		if (pinned) document.documentElement.dataset.theme = t;
+		document.querySelector('meta[name="color-scheme"]').content = pinned ? t : 'light dark';
 	}
 	__applyTheme();
 	document.addEventListener('astro:after-swap', __applyTheme);
@@ -47,9 +51,14 @@ const { title, description, image = FallbackImage } = Astro.props;
 
 <!-- 글꼴: Pretendard(본문), Paperlogy(제목, global.css @font-face), JetBrains Mono(측정값, 코드) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<!-- SRI: jsDelivr 의 .min.css 는 즉석 압축본이라 해시가 바뀔 수 있어, npm 원본 .css 를 쓴다.
+     해시는 jsDelivr 와 unpkg 두 곳에서 받은 같은 바이트로 계산 (2026-11-29) -->
 <link
 	rel="stylesheet"
-	href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+	href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"
+	integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T"
+	crossorigin="anonymous"
+	referrerpolicy="no-referrer"
 />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

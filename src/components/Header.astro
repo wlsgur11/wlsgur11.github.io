@@ -47,6 +47,7 @@ const altLabel = lang === 'ko' ? languages.en : languages.ko;
 		btn.addEventListener('click', () => {
 			const next = isDark() ? 'light' : 'dark';
 			document.documentElement.dataset.theme = next;
+			document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', next);
 			localStorage.setItem('theme', next);
 			sync();
 		});
