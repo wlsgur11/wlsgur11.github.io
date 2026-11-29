@@ -3,12 +3,17 @@ import { NAV, PROFILE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 import { getLang, localize, togglePath, languages } from '../i18n';
 
+interface Props {
+	/** 홈처럼 어두운 첫 화면 위에 놓일 때. 고정하지 않고 첫 화면과 같은 바탕으로 */
+	dark?: boolean;
+}
+const { dark = false } = Astro.props;
 const lang = getLang(Astro.url);
 const alt = togglePath(Astro.url.pathname);
 const altLabel = lang === 'ko' ? languages.en : languages.ko;
 ---
 
-<header class="site-header">
+<header class:list={['site-header', { field: dark }]}>
 	<nav>
 		<a class="brand" href={localize('/', lang)}
 			><img class="brand-mark" src="/images/moon-64.png" width="22" height="22" alt="" />{PROFILE.name}</a
@@ -65,6 +70,10 @@ const altLabel = lang === 'ko' ? languages.en : languages.ko;
 		padding: 0 var(--gutter);
 		background: var(--page-bg);
 		border-bottom: 1px solid var(--line-soft);
+	}
+	.site-header.field {
+		position: relative;
+		border-bottom-color: transparent;
 	}
 	nav {
 		display: flex;

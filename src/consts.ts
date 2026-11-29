@@ -2,7 +2,7 @@
 
 export const SITE_TITLE = '문진혁 | Jinhyeok Moon';
 export const SITE_DESCRIPTION =
-	'백엔드/인프라 개발자 문진혁. 실서비스 운영, 부하 테스트, 장애 진단 기록.';
+	'인프라 / SRE 문진혁. 교내 실서비스 운영, 부하 테스트, 장애 진단 기록.';
 
 // 브라우저 탭 제목: "{페이지 이름} - Moon"
 export const tabTitle = (name: string) => `${name} - Moon`;
@@ -10,9 +10,9 @@ export const tabTitle = (name: string) => `${name} - Moon`;
 export const PROFILE = {
 	name: '문진혁',
 	nameEn: 'Jinhyeok Moon',
-	role: 'Backend / Infra Engineer',
+	role: 'Infrastructure / SRE',
 	tagline:
-		'실서비스를 직접 굴리며 배웁니다. 증상이 아니라 근본 원인을, 감이 아니라 실측으로.',
+		'교내 서비스 5개 운영 중, 그중 4개는 개발에도 참여',
 	email: 'jk2742000@gmail.com',
 	github: 'https://github.com/wlsgur11',
 	githubHandle: 'wlsgur11',

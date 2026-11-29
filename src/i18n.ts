@@ -6,8 +6,8 @@ export const languages: Record<Lang, string> = { ko: '한국어', en: 'EN' };
 
 export const ui = {
 	ko: {
-		role: 'Backend / Infra Engineer',
-		tagline: '실서비스를 직접 굴리며 배웁니다. 증상이 아니라 근본 원인을, 감이 아니라 실측으로.',
+		role: 'Infrastructure / SRE',
+		tagline: '교내 서비스 5개 운영 중, 그중 4개는 개발에도 참여',
 		projects: 'Projects',
 		writing: 'Writing',
 		viewAll: '전체 보기 →',
@@ -21,9 +21,9 @@ export const ui = {
 		koreanNotice: '',
 	},
 	en: {
-		role: 'Backend / Infra Engineer',
+		role: 'Infrastructure / SRE',
 		tagline:
-			'I learn by running real services in production. Root cause over symptom, measurement over guesswork.',
+			'Running five campus services, and helped build four of them',
 		projects: 'Projects',
 		writing: 'Writing',
 		viewAll: 'View all →',

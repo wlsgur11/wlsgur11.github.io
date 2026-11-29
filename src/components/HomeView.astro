@@ -1,90 +1,458 @@
 ---
-// 홈: 웹 이력서. 왼쪽 고정 사이드바(사진, 이름, 연락처, 목차) + 오른쪽 이력서 순서 본문.
-// 숫자는 문장 속에 굵게만. 실제 수치만 쓴다(프로젝트 frontmatter 와 같은 값).
+// 홈 v5 "조용한 계기판" (2026-11-29, .taste-skill/quiet-instrument 시안을 옮김).
+// 어두운 첫 화면(이름, 직함, 입구 두 개) + 22vw 지점의 좁은 한 단 + 오른쪽 그림.
+// 문구는 담백하게: 슬로건 없이 한 일, 숫자, 어려웠던 문제와 해결만. 숫자는 공식 수치만 쓴다.
 import { getCollection } from 'astro:content';
 import BaseHead from './BaseHead.astro';
 import Footer from './Footer.astro';
 import Header from './Header.astro';
-import ProjectEntry from './ProjectEntry.astro';
 import { PROFILE, SITE_DESCRIPTION, tabTitle } from '../consts';
-import { type Lang, localize, useTranslations } from '../i18n';
+import { type Lang, localize } from '../i18n';
 
 interface Props {
 	lang: Lang;
 }
 const { lang } = Astro.props;
-const t = useTranslations(lang);
 const en = lang === 'en';
-const pick = (ko: string, e?: string) => (en && e ? e : ko);
-const L = (o: { ko: string; en: string }) => (en ? o.en : o.ko);
+type T = { ko: string; en: string };
+const L = (o: T) => (en ? o.en : o.ko);
 const LA = (o: { ko: string[]; en: string[] }) => (en ? o.en : o.ko);
+const pick = (ko: string, e?: string) => (en && e ? e : ko);
+const post = (slug: string, label: T) => '<a href="' + localize('/blog/' + slug + '/', lang) + '">' + L(label) + '</a>';
+const wroteUp = { ko: '글로 정리', en: 'wrote it up' };
 
-const side = {
-	title: { ko: '백엔드 / 인프라 개발자', en: 'Backend / Infrastructure Engineer' },
-	org: { ko: '부산대 AI융합교육원 연구원', en: 'Researcher, PNU AI Convergence Education Institute' },
-	intro: {
-		ko: '증상이 아니라 근본 원인을, 감이 아니라 실측으로.',
-		en: 'Root cause over symptom, measurement over guesswork.',
+const hero = {
+	title: { ko: '인프라 / SRE', en: 'Infrastructure / SRE' },
+	lede: {
+		ko: '부산대 AI융합교육원 연구원. 교내 서비스 5개 운영 중, 그중 4개는 개발에도 참여',
+		en: 'Researcher at the PNU AI Convergence Education Institute. Running five campus services, and helped build four of them',
 	},
 };
 
-// 아이콘: Tabler Icons (MIT) 경로
-const icons = {
-	mail: '<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"/><path d="M3 7l9 6l9 -6"/>',
-	github:
-		'<path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/>',
-	linkedin:
-		'<path d="M8 11v5"/><path d="M8 8v.01"/><path d="M12 16v-5"/><path d="M16 16v-3a2 2 0 1 0 -4 0"/><path d="M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z"/>',
-	instagram:
-		'<path d="M4 8a4 4 0 0 1 4 -4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M16.5 7.5v.01"/>',
-	notes:
-		'<path d="M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z"/><path d="M9 7l6 0"/><path d="M9 11l6 0"/><path d="M9 15l4 0"/>',
-};
-const contacts = [
-	{ icon: icons.mail, href: `mailto:${PROFILE.email}`, label: PROFILE.email },
-	{ icon: icons.github, href: PROFILE.github, label: `github.com/${PROFILE.githubHandle}`, ext: true },
-	{ icon: icons.linkedin, href: PROFILE.linkedin, label: `linkedin.com/in/${PROFILE.linkedinHandle}`, ext: true },
-	{ icon: icons.instagram, href: PROFILE.instagram, label: `instagram.com/${PROFILE.instagramHandle}`, ext: true },
-	{ icon: icons.notes, href: localize('/blog', lang), label: en ? 'Blog' : '블로그' },
+const doors = [
+	{
+		href: '#work',
+		img: '/images/home/door-service.webp',
+		w: 562,
+		h: 750,
+		alt: { ko: 'Code Place 코드 작성 화면, 파이썬 성적표 문제 풀이', en: 'Code Place code editor with a Python grading problem' },
+		name: { ko: '프로젝트', en: 'Projects' },
+		line: { ko: '교내 서비스 5개', en: 'Five campus services' },
+	},
+	{
+		href: '#writing',
+		img: '/images/home/door-incident.webp',
+		w: 600,
+		h: 800,
+		alt: { ko: 'k9s 파드 목록, judge-server 파드 재시작 횟수 244회와 247회', en: 'k9s pod list, judge-server pods restarted 244 and 247 times' },
+		name: { ko: '장애 기록', en: 'Incident notes' },
+		line: { ko: '장애, 성능 문제 글', en: 'Outage and performance write-ups' },
+	},
 ];
 
-const sections = [
-	{ id: 'experience', label: { ko: '경력', en: 'Experience' } },
-	{ id: 'projects', label: { ko: '프로젝트', en: 'Projects' } },
-	{ id: 'skills', label: { ko: '기술', en: 'Skills' } },
-	{ id: 'awards', label: { ko: '수상', en: 'Awards' } },
-	{ id: 'writing', label: { ko: '글', en: 'Writing' } },
-];
-const secLabel = (id: string) => L(sections.find((s) => s.id === id)!.label);
+// 프로젝트: 한 일, 숫자, 어려웠던 문제와 해결. desc 와 fix 의 HTML 은 여기서 직접 쓴 문자열에만 있다(set:html).
+const work = [
+	{
+		slug: 'code-place',
+		name: 'Code Place',
+		role: { ko: 'Backend / Infra, 3인 팀 리딩', en: 'Backend / Infra, led a team of 3' },
+		period: { ko: '2026.02 - 현재', en: '2026.02 - present' },
+		cover: '/images/covers/code-place.webp',
+		w: 1200,
+		h: 750,
+		cap: { ko: 'Code Place 문제 풀이 화면과 AI 조교', en: 'Code Place problem page with the AI tutor' },
+		desc: {
+			ko: '부산대 온라인 저지(OJ). 교양필수 기초컴퓨터프로그래밍 수업에서 실제 사용. Django, Vue, K3s. 로컬 LLM AI 조교 기획, 개발. <strong>가입 932명, 제출 51,070건</strong>',
+			en: 'Online judge (OJ) used in PNU’s required intro programming course. Django, Vue, K3s. Planned and built a local-LLM AI tutor. <strong>932 students, 51,070 submissions</strong>',
+		},
+		fixes: [
+			{
+				p: {
+					ko: '운영 파드 398회 반복 재시작. 헬스 체크 probe 변경은 main에 반영됐으나 일부 백엔드 이미지는 갱신되지 않은 릴리스 스큐',
+					en: 'A production pod restarted 398 times: release skew, where the health-check probe change reached main but some backend images were never updated',
+				},
+				f: {
+					ko: `원인 확인 후 ${post('code-place-crashloop-398', wroteUp)}`,
+					en: `Found the cause and ${post('code-place-crashloop-398', wroteUp)}`,
+				},
+			},
+			{
+				p: {
+					ko: 'PostgreSQL WAL 누적. 끊긴 standby의 replication slot이 WAL을 붙잡아 디스크가 참',
+					en: 'PostgreSQL WAL pile-up: a disconnected standby’s replication slot held WAL until the disk filled',
+				},
+				f: {
+					ko: `복구, 그 과정에서 2일치 데이터 유실. 원인과 복구 과정을 ${post('code-place-cnpg-wal-data-loss', wroteUp)}`,
+					en: `Recovered the cluster, losing two days of data on the way; ${post('code-place-cnpg-wal-data-loss', wroteUp)}`,
+				},
+			},
+		],
+	},
+	{
+		slug: 'aipms',
+		name: 'PNU AIPMS',
+		role: { ko: '공동 개발(2인), 단독 운영', en: 'Co-built (2 people), run alone' },
+		period: { ko: '2026.08 - 현재', en: '2026.08 - present' },
+		cover: '/images/covers/aipms.webp',
+		w: 1600,
+		h: 1000,
+		cap: { ko: 'PNU AIPMS 프로젝트 현황 화면, 해커톤 투표 결과', en: 'PNU AIPMS project board with hackathon vote results' },
+		desc: {
+			ko: '캡스톤, 해커톤, 학습공동체처럼 규칙이 제각각인 학과 프로젝트를 개설부터 아카이브까지 한 곳에서. 둘이 개발해 8월 오픈, 9월부터 단독 운영. <strong>가입자 498명</strong>',
+			en: 'Department projects with different rules (capstones, hackathons, study groups) in one place, from launch to archive. Built by two, opened in August, run alone since September. <strong>498 users</strong>',
+		},
+		fixes: [
+			{
+				p: {
+					ko: '해커톤 인기상 투표의 lost update. 탭 두 개로 동시에 투표하면 한 표가 사라짐',
+					en: 'Lost updates in the hackathon popularity vote: voting from two tabs at once dropped a vote',
+				},
+				f: {
+					ko: '"넣기/빼기"를 그대로 보내는 멱등 명령과 행 잠금(FOR UPDATE)으로 행사 전 수정. 이용자 510명이 27시간 동안 578표, 결과가 그대로 시상에 쓰임',
+					en: 'Fixed before the event with idempotent add/remove commands and a row lock (FOR UPDATE). 510 users cast 578 votes over 27 hours, and the result went straight to the awards',
+				},
+			},
+			{
+				p: {
+					ko: '운영에서만 이미지가 전부 깨짐. 원인 3개: 도커 내부 주소로 된 업로드 주소, 로그인 쿠키 없이 원본을 요청하는 이미지 최적화 서버, Prisma OR 안의 빈 조건',
+					en: 'Every image broke in production only, for three reasons: upload URLs on a Docker-internal address, an image optimizer fetching originals without the login cookie, and an empty condition inside a Prisma OR',
+				},
+				f: {
+					ko: '저장소 직결을 앱 중계로 바꾸고 조회 조건을 나눔',
+					en: 'Served storage through the app instead of linking it directly, and split the query conditions',
+				},
+			},
+		],
+	},
+	{
+		slug: 'pnuaicms',
+		name: 'PNUAICMS',
+		role: { ko: '기획, 개발, 운영 (단독)', en: 'Planned, built, run (solo)' },
+		period: { ko: '2026.05 - 현재', en: '2026.05 - present' },
+		cover: '/images/covers/pnuaicms.webp',
+		w: 1200,
+		h: 750,
+		cap: { ko: 'PNUAICMS 산학협력 성과 대시보드', en: 'PNUAICMS partnership dashboard' },
+		desc: {
+			ko: 'AI기업 산학협력 관리. 여러 엑셀로 흩어진 인턴십, 취업연계, 성과 관리를 웹 시스템 하나로. <strong>관리 기업 208개, 학생 1,002명</strong>',
+			en: 'AI industry partnership management. Internships, job placements and outcomes kept in scattered spreadsheets, brought into one web system. <strong>208 companies, 1,002 students</strong>',
+		},
+		fixes: [
+			{
+				p: { ko: '같은 기업이 엑셀 시트마다 따로 적힘', en: 'The same company was recorded separately on every spreadsheet' },
+				f: {
+					ko: '서로 참조하는 관계형 모델(PostgreSQL)로 통합. 미등록 기업 실적은 원본 이름으로 보존, 기업 등록 시 과거 실적 자동 연결',
+					en: 'Merged into a relational model (PostgreSQL). Records of unregistered companies keep their original names and link up automatically once the company is registered',
+				},
+			},
+			{
+				p: {
+					ko: '학생 개인정보를 교내에서 직접 통제하자는 요구',
+					en: 'A requirement to keep student personal data under the university’s own control',
+				},
+				f: {
+					ko: 'Vercel, Supabase에서 교내 서버로 이전. 행 수 대조 후 전환, Supabase는 롤백용으로 남김, 매일 새벽 DB 백업',
+					en: 'Moved from Vercel and Supabase to campus servers. Switched over after matching row counts, kept Supabase for rollback, nightly DB backups',
+				},
+			},
+		],
+	},
+	{
+		slug: 'swcss',
+		name: { ko: 'AI역량지원시스템', en: 'AI Competency Support System' },
+		role: { ko: '개발 참여, 장애 복구', en: 'Contributor, incident recovery' },
+		period: { ko: '2026.08 - 현재', en: '2026.08 - present' },
+		cover: '/images/covers/swcss.webp',
+		w: 800,
+		h: 500,
+		cap: { ko: 'AI역량지원시스템 부트캠프 신청 화면', en: 'AI Competency Support System bootcamp enrollment' },
+		desc: {
+			ko: 'SW중심대학사업단과 부트캠프 사업단이 함께 쓰는 학생 역량 관리 시스템. Spring Boot. 부트캠프 수강 신청, 이수 심사 기능 개발 참여. <strong>부트캠프 수강 신청 212건</strong>',
+			en: 'Student competency system shared by the SW-Centered University program and the bootcamp program. Spring Boot. Contributed the bootcamp enrollment and completion-review features. <strong>212 bootcamp enrollments</strong>',
+		},
+		fixes: [
+			{
+				p: {
+					ko: '운영 DB에만 있던 6행 때문에 과목 카탈로그 이관 실패. bootcamp-service가 기동마다 종료, 부트캠프 API 503',
+					en: 'Six rows that existed only in the production DB broke the course-catalog migration: bootcamp-service died on every start and the bootcamp API returned 503',
+				},
+				f: {
+					ko: '행을 지우지 않고 이관 코드를 고침, 운영 행을 재현한 회귀 테스트 추가',
+					en: 'Fixed the migration code instead of deleting the rows, and added a regression test that reproduces them',
+				},
+			},
+			{
+				p: { ko: '사전 신청 건에 서류 보완이 필요함', en: 'Pre-applications needed extra documents' },
+				f: {
+					ko: '[서류 요청] 상태와 학생 알림 추가, 스키마 변경 없이',
+					en: 'Added a "documents requested" status and student notifications, without a schema change',
+				},
+			},
+		],
+	},
+	{
+		slug: 'pickle',
+		name: 'Pickle',
+		role: { ko: '운영, 기관 관리자', en: 'Operations, organization admin' },
+		period: { ko: '2026.10 - 현재', en: '2026.10 - present' },
+		cover: '/images/covers/pickle.webp',
+		w: 1600,
+		h: 1000,
+		cap: { ko: 'Pickle 관리자 대시보드', en: 'Pickle admin dashboard' },
+		desc: {
+			ko: '학생에게 가상 서버와 교내 LLM API를 나눠 주는 교내 클라우드. 개발은 개발팀, 운영 담당. <strong>교과 연계 AI 요청 3,095건</strong>(2026.09-10), <strong>연계 교과 5개</strong>, 수업 요청의 토큰 기준 85.3%를 교내 모델이 처리(개발팀 집계)',
+			en: 'Campus cloud that gives students virtual servers and a campus LLM API. Built by the dev team; I run it. <strong>3,095 course-linked AI requests</strong> (2026.09-10), <strong>5 linked courses</strong>, 85.3% of class request tokens served by the campus model (dev team figures)',
+		},
+		fixes: [
+			{
+				p: {
+					ko: '승인 담당자가 하드웨어 한계를 모른 채 VM과 LLM 키를 승인',
+					en: 'Approvers granted VMs and LLM keys without knowing the hardware limits',
+				},
+				f: {
+					ko: '남은 vCPU 합계와 동시 사용자 수 기준 승인 가이드 작성, 남은 자원 표시 기능을 개발팀에 요청',
+					en: 'Wrote approval guidelines based on remaining vCPUs and concurrent users, and asked the dev team for a remaining-capacity view',
+				},
+			},
+			{
+				p: {
+					ko: '메모리 증설 뒤 약 6시간 30분 가상 서버가 켜지지 않은 장애',
+					en: 'After a memory upgrade, virtual servers would not start for about 6.5 hours',
+				},
+				f: {
+					ko: '부팅 검사와 BMC 연결 구조까지 따라가며 복구에 참여',
+					en: 'Helped recover, tracing through boot checks and the BMC connection setup',
+				},
+			},
+		],
+	},
+].map((w) => ({ ...w, label: typeof w.name === 'string' ? w.name : L(w.name) }));
 
-const summary = {
-	ko: '부산대 교내 실서비스 5개(Code Place, AIPMS, PNUAICMS, AI역량지원시스템, Pickle)를 개발하거나 운영합니다. Code Place는 누적 가입 학생 <strong>932명</strong>, 누적 제출 <strong>51,070건</strong>이고, 오픈 모델(Qwen)을 교내 GPU 서버에 vLLM으로 올려 만든 AI 조교는 동접 30명에서 평균 <strong>2.89초</strong>로 응답합니다(외부 AI API 비용 0원). 멀티 노드 K3s 클러스터를 운영하며 겪은 장애는 근본 원인까지 따라가 글로 남깁니다.',
-	en: 'I develop or operate five live services at Pusan National University (Code Place, AIPMS, PNUAICMS, AI Competency Support System, Pickle). Code Place has <strong>932</strong> registered students and <strong>51,070</strong> submissions, and the AI tutor I built by serving an open-weight model (Qwen) with vLLM on campus GPU servers answers in <strong>2.89 s</strong> on average with 30 concurrent users, at zero external AI API cost. I run a multi-node K3s cluster and write up production incidents down to their root cause.',
+// AI 조교 서빙: 블로그 두 편(부하 테스트, prefix cache 재평가)의 실측값만 쓴다. 사이 값은 만들지 않는다.
+// v 는 초(막대 길이용), d 는 글에 적힌 그대로의 표시값. 막대 눈금은 0~20초.
+type MK = 'avg' | 'p95' | 'ttft' | 'ttftp95' | 'done';
+type Run = {
+	id: string;
+	name: T;
+	users: number;
+	half?: number;
+	usersD?: T;
+	m: { k: MK; v: number; d: string }[];
+	note: T;
+	sum?: T;
 };
+const mkLabel: Record<MK, T> = {
+	avg: { ko: '평균 응답', en: 'mean response' },
+	p95: { ko: '95% 지연', en: 'p95 latency' },
+	ttft: { ko: 'TTFT 평균', en: 'mean TTFT' },
+	ttftp95: { ko: 'TTFT p95', en: 'p95 TTFT' },
+	done: { ko: '완성 평균', en: 'mean completion' },
+};
+const runGroups: { name: T; items: Run[] }[] = [
+	{
+		name: { ko: 'Ollama + codellama:7B', en: 'Ollama + codellama:7B' },
+		items: [
+			{
+				id: 'o-p2',
+				name: { ko: '기본 설정, PARALLEL=2', en: 'Default, PARALLEL=2' },
+				users: 2,
+				half: 1,
+				usersD: { ko: '2~3명', en: '2-3 users' },
+				m: [],
+				sum: { ko: '10명에서 500 에러', en: 'HTTP 500 at 10 users' },
+				note: { ko: 'GPU 약 98%로 안정. 5명부터 큐가 쌓이고 10명에서 500 에러', en: 'GPU at ~98% and stable. Queues from 5 users, HTTP 500 at 10' },
+			},
+			{
+				id: 'o-p3',
+				name: { ko: 'PARALLEL=3', en: 'PARALLEL=3' },
+				users: 2,
+				m: [
+					{ k: 'p95', v: 73, d: '73초' },
+					{ k: 'avg', v: 45, d: '약 45초' },
+				],
+				note: { ko: 'VRAM이 21GB에서 28GB로 차며 KV 캐시가 넘침. 연산이 CPU로 밀려 GPU 11~20%', en: 'VRAM went from 21 GB to 28 GB and the KV cache spilled. Work fell to the CPU, GPU at 11-20%' },
+			},
+			{
+				id: 'o-tune',
+				name: { ko: '튜닝, 짧은 질문', en: 'Tuned, short questions' },
+				users: 12,
+				m: [
+					{ k: 'avg', v: 1.871, d: '1.871초' },
+					{ k: 'p95', v: 2.3, d: '2.3초' },
+				],
+				note: { ko: 'num_ctx 2048, 병렬 4, flash attention, 출력 128토큰. GPU 70~88%, VRAM 8.1GB', en: 'num_ctx 2048, parallel 4, flash attention, 128 output tokens. GPU 70-88%, VRAM 8.1 GB' },
+			},
+			{
+				id: 'o-long',
+				name: { ko: '튜닝, 실제 길이 코드', en: 'Tuned, real-length code' },
+				users: 12,
+				m: [
+					{ k: 'avg', v: 12.122, d: '12.122초' },
+					{ k: 'p95', v: 13, d: '13초' },
+				],
+				note: { ko: '학생이 실제로 붙이는 약 500토큰 코드. RPS 3.53에서 0.83으로', en: 'With ~500-token code like students really paste. RPS fell from 3.53 to 0.83' },
+			},
+		],
+	},
+	{
+		name: { ko: 'vLLM + Qwen2.5-Coder-7B, 부하 스크립트', en: 'vLLM + Qwen2.5-Coder-7B, load script' },
+		items: [
+			{ id: 'q25-12', name: { ko: '12명', en: '12 users' }, users: 12, m: [{ k: 'avg', v: 2.7, d: '2.7초' }], note: { ko: 'continuous batching, prefix caching. 실패 0, 캐시 적중 약 95%', en: 'Continuous batching and prefix caching. 0 failures, ~95% cache hits' } },
+			{ id: 'q25-30', name: { ko: '30명', en: '30 users' }, users: 30, m: [{ k: 'avg', v: 2.891, d: '2.891초' }], note: { ko: '1,817건, 실패 0, 캐시 적중 약 95.5%', en: '1,817 requests, 0 failures, ~95.5% cache hits' } },
+			{ id: 'q25-50', name: { ko: '50명', en: '50 users' }, users: 50, m: [{ k: 'avg', v: 3.4, d: '3.4초' }], note: { ko: '2,724건, 실패 0, 캐시 적중 약 95.5%', en: '2,724 requests, 0 failures, ~95.5% cache hits' } },
+			{ id: 'q25-100', name: { ko: '100명', en: '100 users' }, users: 100, m: [{ k: 'avg', v: 8.098, d: '8.098초' }], note: { ko: '실패 0', en: '0 failures' } },
+		],
+	},
+	{
+		name: { ko: 'vLLM + Qwen3.6-35B-A3B, 실서비스 배포본, 실제 힌트', en: 'vLLM + Qwen3.6-35B-A3B, production, real hints' },
+		items: [
+			{
+				id: 'h-30',
+				name: { ko: '같은 문제, 30명', en: 'Same problems, 30 users' },
+				users: 30,
+				m: [
+					{ k: 'ttft', v: 0.3119, d: '312ms' },
+					{ k: 'done', v: 2.361, d: '2.361초' },
+				],
+				note: { ko: '문제와 코드까지 캐시 적중. 2,058건, 실패 0', en: 'Cache hits reach the problem and code too. 2,058 requests, 0 failures' },
+			},
+			{
+				id: 'h-50',
+				name: { ko: '같은 문제, 50명', en: 'Same problems, 50 users' },
+				users: 50,
+				m: [
+					{ k: 'ttft', v: 0.3588, d: '359ms' },
+					{ k: 'done', v: 3.33, d: '3.33초' },
+				],
+				note: { ko: '대회처럼 모두 같은 문제를 푸는 조건. 2,773건, 실패 0, RPS 29.7', en: 'Like a contest where everyone solves the same problems. 2,773 requests, 0 failures, RPS 29.7' },
+			},
+			{
+				id: 'h-100',
+				name: { ko: '같은 문제, 100명', en: 'Same problems, 100 users' },
+				users: 100,
+				m: [
+					{ k: 'ttft', v: 7.536, d: '7.536초' },
+					{ k: 'done', v: 17.165, d: '17.165초' },
+				],
+				note: { ko: 'max-num-seqs 60을 넘어 큐 대기가 쌓임. 1,515건, 실패 0', en: 'Past max-num-seqs 60, requests queue up. 1,515 requests, 0 failures' },
+			},
+			{
+				id: 'm-30',
+				name: { ko: '무작위 문제, 30명', en: 'Random problems, 30 users' },
+				users: 30,
+				m: [
+					{ k: 'ttft', v: 1.4347, d: '1.435초' },
+					{ k: 'ttftp95', v: 2.8, d: '2.8초' },
+					{ k: 'done', v: 4.7837, d: '4.784초' },
+				],
+				note: { ko: '요청마다 다른 문제와 코드라 캐시는 시스템 프롬프트만. 1,320건, 실패 0', en: 'A different problem and code on every request, so only the system prompt is cached. 1,320 requests, 0 failures' },
+			},
+			{
+				id: 'm-50',
+				name: { ko: '무작위 문제, 50명', en: 'Random problems, 50 users' },
+				users: 50,
+				m: [
+					{ k: 'ttft', v: 2.1497, d: '2.150초' },
+					{ k: 'ttftp95', v: 4.7, d: '4.7초' },
+					{ k: 'done', v: 7.4645, d: '7.465초' },
+				],
+				note: { ko: '캐시가 거의 먹지 않는 조건. 1,551건, 실패 0', en: 'Almost no cache hits. 1,551 requests, 0 failures' },
+			},
+			{
+				id: 'm-100',
+				name: { ko: '무작위 문제, 100명', en: 'Random problems, 100 users' },
+				users: 100,
+				m: [
+					{ k: 'ttft', v: 9.538, d: '9.538초' },
+					{ k: 'ttftp95', v: 13, d: '13초' },
+					{ k: 'done', v: 19.898, d: '19.898초' },
+				],
+				note: { ko: '1,300건, 실패 0, RPS 10', en: '1,300 requests, 0 failures, RPS 10' },
+			},
+		],
+	},
+];
+const SCALE = 20; // 막대 눈금 끝(초)
+const DEFAULT_RUN = 'm-50';
+const showD = (d: string) => (en ? d.replace('약 ', '~').replace(/초$/, ' s').replace(/ms$/, ' ms') : d);
+const usersOf = (r: Run) => (r.usersD ? L(r.usersD) : en ? r.users + ' users' : r.users + '명');
+// 화면과 스크립트가 같이 쓰는 모양
+const view = (g: { name: T }, r: Run) => ({
+	title: L(g.name) + ' | ' + L(r.name),
+	users: r.users,
+	half: r.half ?? 0,
+	usersD: usersOf(r),
+	note: L(r.note),
+	m: r.m.map((x) => ({ k: L(mkLabel[x.k]), d: showD(x.d), w: Math.min(x.v / SCALE, 1), over: x.v > SCALE })),
+});
+const summary = (r: Run) =>
+	[usersOf(r), r.sum ? L(r.sum) : r.m.map((x) => L(mkLabel[x.k]) + ' ' + showD(x.d)).join(', ')].join(' | ');
+const cur = view(runGroups[2], runGroups[2].items.find((r) => r.id === DEFAULT_RUN)!);
 
-// 불릿의 <strong> 은 여기서 직접 쓴 문자열에만 있다(set:html).
+// 장애 기록: 서비스별, 최신순. 글은 컬렉션에서 그대로 가져온다.
+const allPosts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
+const groups = [
+	{
+		project: 'code-place',
+		name: 'Code Place',
+		fig: {
+			src: '/images/home/k9s-restarts.webp',
+			w: 960,
+			h: 600,
+			alt: { ko: 'k9s 파드 목록, judge-server 파드 여러 개가 200회 넘게 재시작한 기록', en: 'k9s pod list, several judge-server pods restarted more than 200 times' },
+			cap: { ko: '반복 재시작 장애 당시 k9s 파드 목록', en: 'k9s pod list during the restart loop' },
+		},
+	},
+	{
+		project: 'pnuaicms',
+		name: 'PNUAICMS',
+		fig: {
+			src: '/images/home/aicms-bars.webp',
+			w: 600,
+			h: 375,
+			alt: { ko: 'PNUAICMS 대시보드의 연도별 산학협력, 인턴십 건수 막대', en: 'PNUAICMS dashboard bars of partnerships and internships by year' },
+			cap: { ko: 'PNUAICMS 연도별 산학협력, 인턴십 건수', en: 'PNUAICMS partnerships and internships by year' },
+		},
+	},
+	{
+		project: 'pnu-modu',
+		name: 'PNU-Modu',
+		clip: {
+			src: '/images/home/modu-sync.mp4',
+			poster: '/images/home/modu-sync.jpg',
+			label: { ko: 'PNU-Modu 편집기에서 숫자를 고치면 오른쪽 미리보기가 같은 위치에서 바뀌는 화면', en: 'Editing a number in the PNU-Modu editor updates the preview at the same spot' },
+			cap: { ko: 'PNU-Modu 편집기와 미리보기 동기화', en: 'PNU-Modu editor and preview in sync' },
+		},
+	},
+]
+	.map((g) => ({ ...g, posts: allPosts.filter((p) => p.data.project === g.project) }))
+	.filter((g) => g.posts.length > 0);
+
 const experience = [
 	{
 		org: { ko: '부산대학교 AI융합교육원', en: 'PNU AI Convergence Education Institute' },
 		period: { ko: '2026.02 - 현재', en: '2026.02 - present' },
 		role: {
-			ko: '연구원 (2026.08 - 현재) | SW조교 (2026.02 - 2026.07)',
-			en: 'Researcher (2026.08 - present) | SW Assistant (2026.02 - 2026.07)',
+			ko: '연구원 (2026.08 - 현재), SW조교 (2026.02 - 2026.07)',
+			en: 'Researcher (2026.08 - present), SW Assistant (2026.02 - 2026.07)',
 		},
 		points: {
 			ko: [
-				'Code Place: 3인 개발팀을 리딩하며 멀티 노드 K3s 인프라와 백엔드를 맡고, 로컬 LLM 기반 AI 조교를 기획, 개발했습니다.',
-				'AIPMS: 팀원과 둘이 개발해 8월에 열었고, 9월부터 혼자 운영합니다(가입자 <strong>498명</strong>).',
-				'PNUAICMS: AI기업 산학협력 관리 시스템을 단독 개발해 운영합니다(관리 기업 <strong>208개</strong>, 학생 <strong>1,002명</strong>).',
-				'AI역량지원시스템: Spring Boot 부트캠프 서비스와 화면에서 수강 신청, 이수 심사 기능 개발에 참여하고 운영 장애를 복구했습니다(부트캠프 수강 신청 <strong>212건</strong>).',
-				'Pickle: 교내 클라우드와 LLM 서비스의 기관 관리자로 승인 기준, 용량 산정, 장애 대응을 맡습니다.',
+				'Code Place: 3인 개발팀 리딩, 멀티 노드 K3s 인프라와 백엔드, 로컬 LLM 기반 AI 조교 기획, 개발',
+				'AIPMS: 팀원과 둘이 개발해 8월 오픈, 9월부터 단독 운영 (가입자 498명)',
+				'PNUAICMS: AI기업 산학협력 관리 시스템 단독 개발, 운영 (관리 기업 208개, 학생 1,002명)',
+				'AI역량지원시스템: 부트캠프 수강 신청, 이수 심사 기능 개발 참여, 운영 장애 복구 (수강 신청 212건)',
+				'Pickle: 교내 클라우드와 LLM 서비스 기관 관리자. 승인 기준, 용량 산정, 장애 대응',
 			],
 			en: [
-				'Code Place: lead a 3-person team, own the backend and the multi-node K3s infrastructure, and designed and built a local-LLM AI teaching assistant.',
-				'AIPMS: co-built with a teammate and launched in August; I have run it alone since September (<strong>498</strong> registered users).',
-				'PNUAICMS: built and operate the AI-industry partnership management system on my own (<strong>208</strong> partner companies, <strong>1,002</strong> students).',
-				'AI Competency Support System: contributed bootcamp enrollment and completion-review features to the Spring Boot service and front end, and recovered a production incident (<strong>212</strong> bootcamp enrollments).',
-				'Pickle: organization admin for the campus cloud and LLM service, covering approval policy, capacity planning, and incident response.',
+				'Code Place: lead a 3-person team, own the multi-node K3s infrastructure and the backend, planned and built a local-LLM AI tutor',
+				'AIPMS: co-built with a teammate and opened in August, run alone since September (498 users)',
+				'PNUAICMS: built and run the AI industry partnership system on my own (208 companies, 1,002 students)',
+				'AI Competency Support System: contributed bootcamp enrollment and completion-review features, recovered a production incident (212 enrollments)',
+				'Pickle: organization admin for the campus cloud and LLM service, covering approval policy, capacity planning and incident response',
 			],
 		},
 	},
@@ -94,75 +462,43 @@ const experience = [
 		role: { ko: '수료 (BE / FE)', en: 'Completed (BE / FE)' },
 		points: {
 			ko: [
-				'FastAPI, Redis, Spring Boot, Docker 기반 백엔드/인프라를 실습하며 총 230시간을 이수했습니다.',
-				'2025 백엔드 과정에서 중고거래 API를 단독 구현하고, Redis 캐싱으로 목록 로딩을 5-10초에서 1초 이내로 줄였습니다.',
+				'FastAPI, Redis, Spring Boot, Docker 실습 총 230시간',
+				'중고거래 API 단독 구현, Redis 캐싱으로 목록 로딩 5-10초에서 1초 이내로',
 			],
 			en: [
-				'Practiced backend and infra with FastAPI, Redis, Spring Boot, and Docker across 230 hours.',
-				'In the 2025 backend track, built a second-hand marketplace API solo and cut list loading from 5-10 s to under 1 s with Redis caching.',
+				'230 hours of hands-on FastAPI, Redis, Spring Boot and Docker',
+				'Built a second-hand marketplace API solo; Redis caching cut list loading from 5-10 s to under 1 s',
 			],
 		},
 	},
 	{
 		org: { ko: '부산대 인공지능 동아리 AID', en: 'AID, PNU AI Club' },
 		period: { ko: '2024.09 - 2024.11', en: '2024.09 - 2024.11' },
-		role: { ko: '머신러닝/딥러닝 스터디 (4인)', en: 'ML/DL study group (4 members)' },
-		points: {
-			ko: [
-				'"혼자 공부하는 머신러닝+딥러닝"으로 회귀, 분류, 트리, 비지도 학습부터 이미지/텍스트 신경망까지 매주 대면 발표로 공부했습니다.',
-				'9개 장 전부를 블로그에 정리했습니다.',
-			],
-			en: [
-				'Worked through "Machine Learning + Deep Learning on Your Own" with weekly in-person presentations, from regression, classification, trees, and unsupervised learning to image and text neural networks.',
-				'Wrote up all nine chapters on my blog.',
-			],
+		role: {
+			ko: '머신러닝/딥러닝 스터디 (4인), 9개 장 블로그 정리',
+			en: 'ML/DL study group (4 members), wrote up all nine chapters on my blog',
 		},
-		link: 'https://github.com/Parkhaeil/ML-DL-study',
+		points: { ko: [], en: [] },
 	},
 ];
 
-const education = [
-	{
-		school: { ko: '부산대학교 정보컴퓨터공학부', en: 'Pusan National University, Computer Science' },
-		period: { ko: '2023.03 - 2026.02', en: '2023.03 - 2026.02' },
-		role: { ko: '졸업', en: 'B.S.' },
-	},
-];
-
-const projects = (await getCollection('projects', (p) => !p.data.draft))
-	.filter((p) => p.data.featured)
-	.sort((a, b) => a.data.order - b.data.order);
-
-// 그룹도, 그룹 안 항목도 많이 쓰는 순서. 앞의 core 개수만큼은 주력(굵게).
+// 앞의 core 개수만큼은 주력(굵게).
 const stack = [
 	{ group: 'Back-end', core: 2, items: ['Python', 'Django / DRF', 'FastAPI', 'Java', 'Spring Boot', 'Node.js'] },
 	{ group: 'Infrastructure', core: 1, items: ['Kubernetes (K3s)', 'Docker', 'Longhorn', 'Harbor', 'GitHub Actions'] },
-	{ group: 'Database & Cache', core: 1, items: ['PostgreSQL', 'Redis', 'MySQL', 'SQLite'] },
+	{ group: 'Database, Cache', core: 1, items: ['PostgreSQL', 'Redis', 'MySQL', 'SQLite'] },
 	{ group: 'AI / LLM', core: 1, items: ['vLLM', 'Ollama', 'Qwen', 'Locust'] },
 	{ group: 'Front-end', core: 0, items: ['TypeScript', 'React', 'JavaScript', 'Vue', 'Flutter', 'Dart'] },
 ];
 
 const awards = [
-	{
-		date: '2025.08',
-		title: { ko: '제6회 PNU 창의융합SW해커톤', en: '6th PNU SW Hackathon' },
-		result: { ko: '장려상 / 소프트웨어융합교육원장상', en: 'Encouragement Award' },
-	},
-	{
-		date: '2024.12',
-		title: { ko: 'PNU 정보컴퓨터공학부 아이디어톤', en: 'PNU CSE Ideathon' },
-		result: { ko: '3등 / 학과장상', en: '3rd Place' },
-	},
-	{
-		date: '2024.11',
-		title: { ko: '제3회 PNU 메디컬 해커톤', en: '3rd PNU Medical Hackathon' },
-		result: { ko: '우수상 / 산학협력본부장상', en: 'Excellence Award' },
-	},
+	{ date: '2025.08', title: { ko: '제6회 PNU 창의융합SW해커톤, 장려상 (소프트웨어융합교육원장상)', en: '6th PNU SW Hackathon, Encouragement Award' } },
+	{ date: '2024.12', title: { ko: 'PNU 정보컴퓨터공학부 아이디어톤, 3등 (학과장상)', en: 'PNU CSE Ideathon, 3rd Place' } },
+	{ date: '2024.11', title: { ko: '제3회 PNU 메디컬 해커톤, 우수상 (산학협력본부장상)', en: '3rd PNU Medical Hackathon, Excellence Award' } },
 ];
 
-// 날짜 칸이 있으니 최근 순
+// 직무 관련 중요도 순(날짜순 아님)
 const certs = [
-	// 직무 관련 중요도 순(날짜순 아님)
 	['2025.09', '정보처리기사', 'Engineer Information Processing'],
 	['2024.06', 'SQLD', 'SQLD'],
 	['2022.10', '네트워크관리사 2급', 'Network Administrator Lv.2'],
@@ -171,10 +507,7 @@ const certs = [
 	['2025.10', '한국사능력검정 3급', 'Korean History Lv.3'],
 ];
 
-const posts = (await getCollection('blog', (p) => !p.data.draft))
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 5);
-const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
+const name = en ? PROFILE.nameEn : PROFILE.name;
 ---
 
 <!doctype html>
@@ -183,461 +516,1229 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
 		<BaseHead title={tabTitle('홈')} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
-		<Header />
-		<main class="resume" data-enter>
-			<aside class="side">
-				<img class="photo" src="/images/profile.png" alt={en ? PROFILE.nameEn : PROFILE.name} width="112" height="112" />
-				<h1 class="name">{en ? PROFILE.nameEn : PROFILE.name}</h1>
-				<p class="name-alt">{en ? PROFILE.name : PROFILE.nameEn}</p>
-				<p class="title">{L(side.title)}</p>
-				<p class="org">{L(side.org)}</p>
-				<p class="intro">{L(side.intro)}</p>
-				<ul class="contact">
-					{
-						contacts.map((c) => (
-							<li>
-								<a href={c.href} {...(c.ext ? { target: '_blank', rel: 'noopener' } : {})}>
-									<svg
-										viewBox="0 0 24 24"
-										width="16"
-										height="16"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="1.75"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										aria-hidden="true"
-										set:html={c.icon}
-									/>
-									<span>{c.label}</span>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-				<nav class="toc" aria-label={en ? 'Sections' : '목차'}>
-					<ul>
+		<Header dark />
+		<section class="hero field" aria-labelledby="h-name">
+			<h1 id="h-name">{name}<span class="sr-only"> | </span><br /> {L(hero.title)}</h1>
+			<p class="lede">{L(hero.lede)}</p>
+			<div class="doors">
+				{
+					doors.map((d) => (
+						<a class="door" href={d.href}>
+							<img src={d.img} width={d.w} height={d.h} alt={L(d.alt)} />
+							<span class="door-name">{L(d.name)}</span>
+							<span class="door-line">{L(d.line)}</span>
+						</a>
+					))
+				}
+			</div>
+		</section>
+
+		<main class="home">
+			<section id="work" class="sec zone" aria-labelledby="h-work">
+				<h2 id="h-work" data-reveal>{en ? 'Projects' : '프로젝트'}</h2>
+				<div class="col">
+					<ul class="ledger" role="list">
 						{
-							sections.map((s) => (
-								<li>
-									<a href={`#${s.id}`}>{L(s.label)}</a>
+							work.map((w) => (
+								<li data-reveal>
+									<a
+										class="l-head"
+										href={localize(`/projects/${w.slug}/`, lang)}
+										data-preview={w.cover}
+										data-cap={L(w.cap)}
+									>
+										<img class="thumb" src={w.cover} width={w.w} height={w.h} alt={L(w.cap)} loading="lazy" />
+										<span class="l-name">{w.label}</span>
+										<span class="l-role">{L(w.role)}</span>
+										<span class="l-year">{L(w.period)}</span>
+									</a>
+									<p class="l-desc" set:html={L(w.desc)} />
+									<p class="l-label">{en ? 'Problems solved' : '해결한 문제'}</p>
+									<ul class="l-fix">
+										{w.fixes.map((x) => (
+											<li>
+												<b>{L(x.p)}</b>
+												<span set:html={L(x.f)} />
+											</li>
+										))}
+									</ul>
 								</li>
 							))
 						}
 					</ul>
-				</nav>
-			</aside>
+					<a class="more" href={localize('/projects', lang)} data-reveal>{en ? 'All projects' : '프로젝트 전체 보기'}</a>
+				</div>
+				<div class="side side-preview" data-reveal>
+					<figure class="preview">
+						<img src={work[0].cover} width={work[0].w} height={work[0].h} alt={L(work[0].cap)} />
+						<figcaption>{L(work[0].cap)}</figcaption>
+					</figure>
+				</div>
+			</section>
 
-			<div class="body">
-				<section aria-labelledby="h-summary">
-					<h2 id="h-summary" class="sec-title">{en ? 'Summary' : '요약'}</h2>
-					<p class="summary" set:html={L(summary)} />
-				</section>
-
-				<section id="experience" aria-labelledby="h-experience">
-					<h2 id="h-experience" class="sec-title">{secLabel('experience')}</h2>
-					<ol class="rows">
+			<section id="tutor" class="sec zone" aria-labelledby="h-tutor">
+				<h2 id="h-tutor" data-reveal>{en ? 'AI tutor serving' : 'AI 조교 서빙'}</h2>
+				<div class="col">
+					<p class="intro" data-reveal>
 						{
-							experience.map((e) => (
-								<li>
-									<span class="when">{L(e.period)}</span>
-									<div>
-										<h3>{L(e.org)}</h3>
-										<p class="role">{L(e.role)}</p>
-										<ul class="pts">
-											{LA(e.points).map((x) => (
-												<li set:html={x} />
-											))}
-										</ul>
-										{e.link && (
-											<a class="ext" href={e.link} target="_blank" rel="noopener">
-												GitHub ↗
-											</a>
-										)}
-									</div>
-								</li>
-							))
+							en
+								? 'The Code Place AI tutor, served from one campus GPU (RTX 5090, 32 GB) at zero external AI API cost. Required: 50 concurrent users, mean response under 10 s. My own target: p95 TTFT and mean completion under 5 s at 50 users. Every measurement along the way.'
+								: 'Code Place AI 조교. 교내 GPU 한 장(RTX 5090, 32GB)으로 서빙, 외부 AI API 비용 0원. 공식 요구는 동시 50명 평균 응답 10초 이내, 개인 목표는 50명에서 TTFT p95와 완성 평균 5초 이내. 거쳐 온 측정을 그대로.'
 						}
-					</ol>
-					<h3 class="sub-title">{en ? 'Education' : '학력'}</h3>
-					<ol class="rows">
-						{
-							education.map((e) => (
-								<li>
-									<span class="when">{L(e.period)}</span>
-									<div>
-										<h3>{L(e.school)}</h3>
-										<p class="role">{L(e.role)}</p>
+					</p>
+					<div class="meter" data-reveal>
+						<div class="readout" aria-live="polite">
+							<p class="ro-title" data-ro="title">{cur.title}</p>
+							<div class="ro-figs" data-ro="figs">
+								<p class="r-fig"><b>{cur.usersD}</b><span>{en ? 'concurrent' : '동시 접속'}</span></p>
+								{
+									cur.m.map((x) => (
+										<p class="r-fig">
+											<b>{x.d}</b>
+											<span>{x.k}</span>
+										</p>
+									))
+								}
+							</div>
+							<p class="r-model" data-ro="note">{cur.note}</p>
+						</div>
+						<div class="seats" aria-hidden="true" data-ro="seats">
+							{
+								Array.from({ length: 100 }, (_, i) => (
+									<i class={i < cur.users ? 'on' : i < cur.users + cur.half ? 'half' : undefined} style={'--i:' + i} />
+								))
+							}
+						</div>
+						<p class="m-note">{en ? 'One cell is one concurrent user, 100 in all' : '칸 하나가 동시 접속 1명, 모두 100칸'}</p>
+						<div class="bars" data-ro="bars">
+							{
+								cur.m.map((x) => (
+									<div class="bar-row">
+										<p class="bar-k">
+											<span>{x.k}</span>
+											<b>{x.d}</b>
+										</p>
+										<span class="bar">
+											<i class={x.over ? 'over' : undefined} style={'--w:' + x.w} />
+										</span>
 									</div>
-								</li>
-							))
-						}
-					</ol>
-				</section>
-
-				<section id="projects" aria-labelledby="h-projects">
-					<h2 id="h-projects" class="sec-title">{secLabel('projects')}</h2>
-					{projects.map((p) => <ProjectEntry p={p} lang={lang} />)}
-					<a class="more" href={localize('/projects', lang)}>{en ? 'More projects →' : '다른 프로젝트 보기 →'}</a>
-				</section>
-
-				<section id="skills" aria-labelledby="h-skills">
-					<h2 id="h-skills" class="sec-title">{secLabel('skills')}</h2>
-					<dl class="rows tight">
+								))
+							}
+						</div>
+						<div class="axis" aria-hidden="true">
+							<span style="left:0">0</span>
+							<span class="g" style="left:25%">{en ? '5 s' : '5초'}<br />{en ? 'my target' : '개인 목표'}</span>
+							<span class="g" style="left:50%">{en ? '10 s' : '10초'}<br />{en ? 'required mean' : '공식 요구(평균)'}</span>
+							<span style="left:100%">{en ? '20 s' : '20초'}</span>
+						</div>
+						<a class="more" href={localize('/blog/code-place-ai-tutor-load-test/', lang)}>
+							{en ? 'Read the load test write-up' : '부하 테스트 글 읽기'}
+						</a>
+					</div>
+				</div>
+				<div class="side runs-side" data-reveal>
+					<fieldset class="runs">
+						<legend class="run-legend">{en ? 'Pick a measurement' : '측정 고르기'}</legend>
 						{
-							stack.map((s) => (
-								<div>
-									<dt class="when">{s.group}</dt>
-									<dd>
-										{s.items.map((it, i) => (
-											<>
-												{i > 0 && ', '}
-												{i < s.core ? <strong>{it}</strong> : it}
-											</>
-										))}
-									</dd>
+							runGroups.map((g) => (
+								<div class="run-group">
+									<p class="run-g">{L(g.name)}</p>
+									{g.items.map((r) => (
+										<label class="run">
+											<input
+												type="radio"
+												name="run"
+												value={r.id}
+												checked={r.id === DEFAULT_RUN}
+												data-run={JSON.stringify(view(g, r))}
+											/>
+											<span class="run-name">{L(r.name)}</span>
+											<span class="run-sum">{summary(r)}</span>
+										</label>
+									))}
 								</div>
 							))
 						}
-					</dl>
-				</section>
+					</fieldset>
+					<figure class="tutor-fig">
+						<img
+							src="/images/home/tutor-panel.webp"
+							width="424"
+							height="565"
+							alt={en ? 'The Code Place AI tutor answering a rounding question' : 'Code Place AI 조교가 반올림 문제에 답한 대화 화면'}
+							loading="lazy"
+						/>
+						<figcaption>{en ? 'The Code Place AI tutor answering' : 'Code Place AI 조교 답변 화면'}</figcaption>
+					</figure>
+				</div>
+			</section>
 
-				<section id="awards" aria-labelledby="h-awards">
-					<h2 id="h-awards" class="sec-title">{secLabel('awards')}</h2>
-					<ol class="rows tight">
+			<section id="writing" class="sec" aria-labelledby="h-writing">
+				<div class="zone">
+					<h2 id="h-writing" data-reveal>{en ? 'Incident notes' : '장애 기록'}</h2>
+					<div class="col">
+						<p class="intro" data-reveal>
+							{en ? 'Write-ups on outages and performance problems, by service, newest first.' : '장애, 성능 문제 글. 서비스별, 최신순.'}
+						</p>
+					</div>
+				</div>
+				{
+					groups.map((g, gi) => (
+						<div class="zone group">
+							<h3 class="g-word" data-reveal>
+								{g.name}
+							</h3>
+							<div class="col">
+								<ul class="posts" role="list">
+									{g.posts.map((p) => (
+										<li data-reveal>
+											<a href={localize(`/blog/${p.id}/`, lang)}>
+												<span class="p-title">{pick(p.data.title, p.data.titleEn)}</span>
+												<time class="p-date" datetime={p.data.pubDate.toISOString()}>
+													{ymd(p.data.pubDate)}
+												</time>
+											</a>
+										</li>
+									))}
+								</ul>
+								{gi === groups.length - 1 && (
+									<a class="more" href={localize('/blog', lang)} data-reveal>
+										{en ? 'All posts' : '글 전체 보기'}
+									</a>
+								)}
+							</div>
+							<figure class="side" data-reveal>
+								{g.fig && <img src={g.fig.src} width={g.fig.w} height={g.fig.h} alt={L(g.fig.alt)} loading="lazy" />}
+								{g.clip && (
+									<video
+										class="clip"
+										src={g.clip.src}
+										poster={g.clip.poster}
+										width="960"
+										height="496"
+										muted
+										loop
+										playsinline
+										preload="metadata"
+										aria-label={L(g.clip.label)}
+									/>
+								)}
+								<figcaption>{L((g.fig ?? g.clip)!.cap)}</figcaption>
+							</figure>
+						</div>
+					))
+				}
+			</section>
+
+			<section id="about" class="sec zone" aria-labelledby="h-about">
+				<h2 id="h-about" data-reveal>{en ? 'Experience' : '경력'}</h2>
+				<div class="col">
+					{
+						experience.map((e) => (
+							<div class="job" data-reveal>
+								<p class="job-head">
+									<b>{L(e.org)}</b>
+									<span>{L(e.period)}</span>
+								</p>
+								<p class="job-role">{L(e.role)}</p>
+								{LA(e.points).length > 0 && (
+									<ul>
+										{LA(e.points).map((x) => (
+											<li>{x}</li>
+										))}
+									</ul>
+								)}
+							</div>
+						))
+					}
+				</div>
+				<div class="side facts">
+					<div class="fact" data-reveal>
+						<h3 class="sub">{en ? 'Education' : '학력'}</h3>
+						<p class="two-end">
+							<span>{en ? 'Pusan National University, B.S. in Computer Science' : '부산대학교 정보컴퓨터공학부 졸업'}</span>
+							<span class="v">2023.03 - 2026.02</span>
+						</p>
+					</div>
+					<div class="fact" data-reveal>
+						<h3 class="sub">{en ? 'Skills' : '기술'}</h3>
+						<dl class="skills">
+							{
+								stack.map((s) => (
+									<>
+										<dt>{s.group}</dt>
+										<dd>
+											{s.items.map((it, i) => (
+												<>
+													{i > 0 && ', '}
+													{i < s.core ? <b>{it}</b> : it}
+												</>
+											))}
+										</dd>
+									</>
+								))
+							}
+						</dl>
+					</div>
+					<div class="fact" data-reveal>
+						<h3 class="sub">{en ? 'Awards' : '수상'}</h3>
 						{
 							awards.map((a) => (
-								<li>
-									<span class="when">{a.date}</span>
-									<div>
-										<span class="item">{L(a.title)}</span>
-										<span class="item-sub">{L(a.result)}</span>
-									</div>
-								</li>
+								<p class="two-end">
+									<span>{L(a.title)}</span>
+									<span class="v">{a.date}</span>
+								</p>
 							))
 						}
-					</ol>
-					<h3 class="sub-title">{en ? 'Certificates' : '자격증'}</h3>
-					<ol class="rows tight">
+					</div>
+					<div class="fact" data-reveal>
+						<h3 class="sub">{en ? 'Certificates' : '자격증'}</h3>
 						{
 							certs.map(([date, ko, e]) => (
-								<li>
-									<span class="when">{date}</span>
-									<span class="item">{en ? e : ko}</span>
-								</li>
+								<p class="two-end">
+									<span>{en ? e : ko}</span>
+									<span class="v">{date}</span>
+								</p>
 							))
 						}
-					</ol>
-				</section>
+					</div>
+				</div>
+			</section>
 
-				<section id="writing" aria-labelledby="h-writing">
-					<h2 id="h-writing" class="sec-title">{secLabel('writing')}</h2>
-					<ol class="rows tight">
-						{
-							posts.map((post) => (
-								<li>
-									<time class="when" datetime={post.data.pubDate.toISOString()}>
-										{ymd(post.data.pubDate)}
-									</time>
-									<a class="post" href={localize(`/blog/${post.id}/`, lang)}>
-										{pick(post.data.title, post.data.titleEn)}
-									</a>
-								</li>
-							))
-						}
-					</ol>
-					<a class="more" href={localize('/blog', lang)}>{t('viewAll')}</a>
-				</section>
-			</div>
+			<section id="contact" class="sec zone" aria-labelledby="h-contact">
+				<div class="col">
+					<h2 id="h-contact">{en ? 'Contact' : '연락'}</h2>
+					<p class="intro">{PROFILE.email}</p>
+					<p class="c-action"><a class="button" href={`mailto:${PROFILE.email}`}>{en ? 'Send email' : '메일 보내기'}</a></p>
+				</div>
+				<div class="side contact-side">
+					<img class="c-portrait" src="/images/home/portrait.webp" width="320" height="320" alt={en ? 'Illustrated portrait of Jinhyeok Moon' : '문진혁 일러스트 초상'} loading="lazy" />
+					<div class="c-links">
+						<a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+						<a href={PROFILE.github} target="_blank" rel="noopener">github.com/{PROFILE.githubHandle}</a>
+						<a href={PROFILE.linkedin} target="_blank" rel="noopener">linkedin.com/in/{PROFILE.linkedinHandle}</a>
+						<a href={localize('/blog', lang)}>{en ? 'Blog' : '블로그'}</a>
+						<p class="c-where">{en ? 'PNU AI Convergence Education Institute, Busan' : '부산대학교 AI융합교육원, 부산'}</p>
+					</div>
+				</div>
+			</section>
 		</main>
 		<Footer />
 	</body>
 </html>
 
-<style>
-	.resume {
-		display: grid;
-		grid-template-columns: 17.5rem minmax(0, 1fr);
-		column-gap: 4rem;
-		align-items: start;
-	}
+<script>
+	// 프로젝트 목록: 행을 가리키거나 포커스하면 오른쪽 그림이 그 행 높이로 와서 그 서비스 화면을 보여 준다.
+	// AI 조교 계기판은 고른 측정으로 다시 그린다. 영상은 소리 없이 반복, reduced-motion 이면 첫 장면에 멈춘다.
+	// 뷰 전환마다 다시 붙인다.
+	let ac: AbortController | null = null;
 
-	/* ---- 왼쪽 사이드바 ---- */
-	.side {
-		font-size: 0.92rem;
-		line-height: 1.55;
-	}
-	/* 화면이 사이드바보다 낮으면 고정하지 않는다(아래가 잘리지 않게) */
-	@media (min-width: 900px) and (min-height: 780px) {
-		.side {
-			position: sticky;
-			top: calc(var(--header-h) + 2.5rem);
+	function initHome() {
+		ac?.abort();
+		ac = new AbortController();
+		const { signal } = ac;
+		const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+		const side = document.querySelector<HTMLElement>('.side-preview');
+		if (side) {
+			const fig = side.querySelector<HTMLElement>('.preview')!;
+			const img = fig.querySelector('img')!;
+			const cap = fig.querySelector('figcaption')!;
+			const rows = [...document.querySelectorAll<HTMLAnchorElement>('.ledger .l-head')];
+			const wide = matchMedia('(min-width: 1100px)');
+			let current = rows[0];
+			let warmed = false;
+			const place = () => {
+				if (!wide.matches || !current) return;
+				const y = current.getBoundingClientRect().top - side.getBoundingClientRect().top;
+				const max = side.clientHeight - fig.offsetHeight;
+				fig.style.transform = `translateY(${Math.round(Math.max(0, Math.min(max, y)))}px)`;
+			};
+			const show = (a: HTMLAnchorElement) => {
+				if (!warmed) {
+					warmed = true;
+					rows.forEach((r) => {
+						new Image().src = r.dataset.preview!;
+					});
+				}
+				current = a;
+				if (img.getAttribute('src') !== a.dataset.preview) {
+					img.src = a.dataset.preview!;
+					img.alt = a.dataset.cap!;
+					cap.textContent = a.dataset.cap!;
+					if (!still.matches) img.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+				}
+				place();
+			};
+			rows.forEach((a) => {
+				const li = a.closest('li')!;
+				li.addEventListener('pointerenter', () => show(a), { signal });
+				li.addEventListener('focusin', () => show(a), { signal });
+			});
+			addEventListener('resize', place, { signal });
+			place();
+		}
+
+		// AI 조교 계기판: 측정을 고르면 판독, 좌석, 막대를 그 측정 값으로 바꾼다.
+		const meter = document.querySelector<HTMLElement>('.meter');
+		if (meter) {
+			// 새로 만든 요소에도 이 컴포넌트의 범위 스타일 속성을 붙여야 스타일이 먹는다
+			const scope = meter.getAttributeNames().find((n) => n.startsWith('data-astro-cid'));
+			const el = (tag: string, cls?: string, text?: string) => {
+				const e = document.createElement(tag);
+				if (scope) e.setAttribute(scope, '');
+				if (cls) e.className = cls;
+				if (text != null) e.textContent = text;
+				return e;
+			};
+			const q = (name: string) => meter.querySelector<HTMLElement>('[data-ro="' + name + '"]')!;
+			const concurrent = q('figs').querySelector('.r-fig span')!.textContent ?? '';
+			type V = { title: string; users: number; half: number; usersD: string; note: string; m: { k: string; d: string; w: number; over: boolean }[] };
+			const render = (v: V) => {
+				q('title').textContent = v.title;
+				q('note').textContent = v.note;
+				const figs = q('figs');
+				figs.replaceChildren();
+				const fig = (b: string, sp: string) => {
+					const p = el('p', 'r-fig');
+					p.append(el('b', undefined, b), el('span', undefined, sp));
+					figs.append(p);
+				};
+				fig(v.usersD, concurrent);
+				v.m.forEach((x) => fig(x.d, x.k));
+				[...q('seats').children].forEach((c, i) => {
+					c.className = i < v.users ? 'on' : i < v.users + v.half ? 'half' : '';
+				});
+				const bars = q('bars');
+				bars.replaceChildren();
+				v.m.forEach((x) => {
+					const row = el('div', 'bar-row');
+					const k = el('p', 'bar-k');
+					k.append(el('span', undefined, x.k), el('b', undefined, x.d));
+					const bar = el('span', 'bar');
+					const fill = el('i', x.over ? 'over' : undefined);
+					fill.style.setProperty('--w', String(x.w));
+					bar.append(fill);
+					row.append(k, bar);
+					bars.append(row);
+				});
+			};
+			document.querySelectorAll<HTMLInputElement>('input[name="run"]').forEach((r) => {
+				r.addEventListener('change', () => r.checked && render(JSON.parse(r.dataset.run!)), { signal });
+			});
+		}
+
+		const v = document.querySelector<HTMLVideoElement>('.clip');
+		if (v) {
+			if (still.matches) v.pause();
+			else v.play().catch(() => {});
 		}
 	}
-	.photo {
-		display: block;
-		width: 112px;
-		height: 112px;
-		object-fit: cover;
-		object-position: 50% 18%;
-		border: 1px solid var(--line);
-		margin-bottom: 1.25rem;
+
+	document.addEventListener('astro:page-load', initHome);
+</script>
+
+<style>
+	/* ---- 첫 화면: 어두운 벽에 입구 두 개 ---- */
+	.hero {
+		display: flow-root; /* 제목 위 여백이 바깥으로 새면 머리글과 사이에 다른 색 띠가 생긴다 */
+		padding: 0 var(--m) 150px;
+		--m: clamp(20px, 2.2vw, 32px);
 	}
-	.name {
-		font-size: 1.75rem;
-		font-weight: 700;
-		line-height: 1.2;
-		margin: 0;
+	.hero h1 {
+		max-width: 15em;
+		margin: 12px auto 0;
+		text-align: center;
+		font-size: clamp(2.125rem, 4.8vw, 4.75rem);
+		line-height: 1.12;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
 	}
-	.name-alt {
-		margin: 0.2rem 0 0;
-		color: rgb(var(--gray));
-	}
-	.title {
-		margin: 1rem 0 0;
-		font-size: 1rem;
-		font-weight: 600;
+	.lede {
+		max-width: 34em;
+		margin: 32px auto 0;
+		text-align: center;
+		font-size: 1.125rem;
+		line-height: 1.6;
 		color: rgb(var(--black));
 	}
-	.org {
-		margin: 0.1rem 0 0;
+	.doors {
+		display: flex;
+		justify-content: center;
+		gap: 80px;
+		margin-top: 64px;
+	}
+	.door {
+		display: block;
+		width: 280px;
+		color: rgb(var(--black));
+		text-decoration: none;
+	}
+	.door img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 3 / 4;
+		object-fit: cover;
+		object-position: left top;
+		transition:
+			opacity 180ms ease,
+			transform 600ms var(--ease-out);
+	}
+	.door-name {
+		display: block;
+		margin-top: 18px;
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: var(--s-lead);
+		line-height: 1.3;
+	}
+	.door-line {
+		display: block;
+		margin-top: 4px;
+		color: rgb(var(--gray));
+	}
+	.door:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 8px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.doors:has(.door:hover, .door:focus-visible) .door:not(:hover, :focus-visible) img {
+			opacity: 0.5;
+		}
+		.door:hover img {
+			transform: translateY(-6px);
+		}
+	}
+
+	/* ---- 홈 공통: 글 크기 다섯 개, 22vw 지점의 한 단과 오른쪽 그림 ---- */
+	.hero,
+	.home {
+		--s-lead: clamp(1.25rem, 1.05rem + 0.5vw, 1.5rem);
+		--s-head: clamp(1.5rem, 1rem + 1.4vw, 2.25rem);
+		--s-small: 0.875rem;
+		--m: clamp(20px, 2.2vw, 32px);
+		--col: 560px;
+		--gap: clamp(96px, 11vw, 160px);
+		--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+		--seat: var(--line-soft);
+		--seat-half: rgb(var(--gray));
+	}
+	.home {
+		max-width: none;
+		padding: 0;
+		font-size: 1.0625rem;
+		line-height: 1.55;
+		word-break: keep-all;
+	}
+	/* 범위 지정 속성이 붙어도 아래 개별 규칙보다 세지 않게 :where 로 감싼다 */
+	:where(.home) :where(h2, h3, p, figure, ul, dl, dd) {
+		margin: 0;
+	}
+	.home img,
+	.home video {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		background: var(--surface);
+	}
+	.home ul[role='list'] {
+		list-style: none;
+		padding: 0;
+	}
+	.zone {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		padding-inline: var(--m);
+	}
+	.zone > .col {
+		max-width: 640px;
+	}
+	.sec {
+		padding-top: var(--gap);
+	}
+	.side {
+		margin-top: 48px;
+		max-width: 640px;
+	}
+	@media (min-width: 1100px) {
+		.zone {
+			grid-template-columns: calc(22vw - var(--m)) minmax(0, var(--col)) minmax(0, 1fr);
+		}
+		.zone > h2,
+		.zone > .g-word {
+			grid-column: 1;
+			grid-row: 1;
+			padding-right: 32px;
+		}
+		.zone > .col {
+			grid-column: 2;
+			grid-row: 1;
+			max-width: none;
+		}
+		.zone > .side {
+			grid-column: 3;
+			grid-row: 1;
+			margin-top: 0;
+			padding-left: 64px;
+			max-width: 704px;
+		}
+		.col > .intro:first-child {
+			margin-top: 0;
+		}
+		.zone > .g-word {
+			padding-top: 9px;
+		}
+		.posts {
+			margin-top: 0;
+		}
+	}
+	.sec h2 {
+		font-size: var(--s-head);
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+		text-wrap: balance;
 	}
 	.intro {
-		margin: 0.85rem 0 0;
-		color: rgb(var(--gray));
-	}
-	.contact {
-		list-style: none;
-		margin: 1.4rem 0 0;
-		padding: 0;
-	}
-	.contact li + li {
-		margin-top: 0.35rem;
-	}
-	.contact a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
-		color: rgb(var(--gray-dark));
-		text-decoration: none;
-		overflow-wrap: anywhere;
-	}
-	.contact a:hover {
-		color: var(--accent);
-	}
-	.contact svg {
-		flex: none;
-		color: rgb(var(--gray));
-	}
-	.contact a:hover svg {
-		color: inherit;
-	}
-	.toc {
-		margin-top: 1.5rem;
-		padding-top: 1.1rem;
-		border-top: 1px solid var(--line-soft);
-	}
-	.toc ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.toc a {
-		display: block;
-		padding: 0.15rem 0;
-		color: rgb(var(--gray-dark));
-		text-decoration: none;
-	}
-	.toc a:hover {
-		color: var(--accent);
-	}
-
-	/* ---- 오른쪽 본문 ---- */
-	.body {
-		max-width: 46rem;
-	}
-	.body > section + section {
-		margin-top: 3.5rem;
-	}
-	.body > section {
-		scroll-margin-top: calc(var(--header-h) + 1.5rem);
-	}
-	.summary {
-		margin: 0;
-		font-size: 1.02rem;
-		line-height: 1.85;
-	}
-	.summary :global(strong),
-	.pts :global(strong) {
-		color: rgb(var(--black));
-	}
-
-	/* 이력서 행: 왼쪽 기간 | 오른쪽 내용. 카드 박스 없이 간격으로만 나눈다 */
-	.rows {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.rows > * {
-		display: grid;
-		grid-template-columns: 8.5rem minmax(0, 1fr);
-		column-gap: 1.25rem;
-		align-items: baseline;
-	}
-	.rows > * + * {
-		margin-top: 1.75rem;
-	}
-	.rows.tight > * + * {
-		margin-top: 0.55rem;
-	}
-	.when {
-		font-size: 0.86rem;
-		color: rgb(var(--gray));
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
-	.rows h3 {
-		font-family: var(--font-sans);
-		font-size: 1.05rem;
-		font-weight: 700;
-		letter-spacing: -0.01em;
-		margin: 0;
-	}
-	.role {
-		margin: 0.1rem 0 0;
-		font-size: 0.9rem;
-		color: rgb(var(--gray));
-	}
-	.pts {
-		margin: 0.5rem 0 0;
-		padding-left: 1.1em;
-	}
-	.pts li {
-		font-size: 0.95rem;
-		line-height: 1.65;
-		margin-bottom: 0.25rem;
-	}
-	.pts li::marker {
-		color: rgb(var(--gray));
-	}
-	.ext {
-		display: inline-block;
-		margin-top: 0.2rem;
-		font-size: 0.86rem;
-		font-weight: 600;
-		color: rgb(var(--gray-dark));
-		text-decoration: none;
-	}
-	.ext:hover {
-		color: var(--accent);
-	}
-	.sub-title {
-		font-size: 0.98rem;
-		font-weight: 700;
-		margin: 2.25rem 0 1rem;
-		color: rgb(var(--gray-dark));
-	}
-	dd {
-		margin: 0;
-		font-size: 0.95rem;
-	}
-	dd strong {
-		color: rgb(var(--black));
-	}
-	.item {
-		font-size: 0.95rem;
-		font-weight: 600;
-		color: rgb(var(--black));
-	}
-	.item-sub {
-		display: block;
-		font-size: 0.88rem;
-		color: rgb(var(--gray));
-	}
-	.post {
-		font-size: 0.95rem;
-		font-weight: 500;
-		text-decoration: none;
+		margin-top: 20px;
+		max-width: 34em;
 	}
 	.more {
 		display: inline-block;
-		margin-top: 1.5rem;
-		font-size: 0.9rem;
+		margin-top: 32px;
 		font-weight: 600;
-		color: rgb(var(--gray-dark));
-		text-decoration: none;
+		color: rgb(var(--black));
+		text-decoration: underline;
+		text-underline-offset: 0.22em;
+		transition: color 180ms ease;
 	}
 	.more:hover {
 		color: var(--accent);
 	}
-	#projects .more {
-		margin-top: 2rem;
+	figcaption {
+		margin-top: 12px;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+	}
+	.side img,
+	.side video {
+		width: 100%;
 	}
 
-	/* ---- 좁은 화면: 사이드바가 위로 쌓인다 ---- */
-	@media (max-width: 899px) {
-		.resume {
-			grid-template-columns: minmax(0, 1fr);
-			row-gap: 2.75rem;
+	/* ---- 프로젝트: 조용한 목록, 오른쪽 미리보기 ---- */
+	.ledger {
+		margin-top: 32px;
+	}
+	.ledger > li {
+		padding: 26px 0;
+	}
+	.ledger > li > * {
+		transition: opacity 180ms ease;
+	}
+	.ledger > li:first-child {
+		padding-top: 0;
+	}
+	.l-head {
+		display: grid;
+		grid-template-columns: 42% minmax(0, 1fr) auto;
+		column-gap: 16px;
+		row-gap: 6px;
+		color: rgb(var(--black));
+		text-decoration: none;
+	}
+	.ledger .thumb {
+		display: none;
+		grid-column: 1 / -1;
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		object-position: left top;
+		margin-bottom: 12px;
+	}
+	.l-name {
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 1.125rem;
+		line-height: 1.4;
+	}
+	.l-role,
+	.l-year {
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+		line-height: 1.4;
+		padding-top: 3px;
+	}
+	.l-year {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.l-desc {
+		margin-top: 6px;
+	}
+	.l-desc :global(strong) {
+		font-weight: 700;
+		color: rgb(var(--black));
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.l-label {
+		margin-top: 16px;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+	}
+	.l-fix {
+		margin: 6px 0 0;
+		padding-left: 1.1em;
+		list-style: square;
+	}
+	.l-fix li + li {
+		margin-top: 12px;
+	}
+	.l-fix b {
+		display: block;
+		font-weight: 600;
+		color: rgb(var(--black));
+	}
+	.l-fix span {
+		display: block;
+		margin-top: 2px;
+	}
+	.l-fix :global(a) {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.22em;
+	}
+	/* li 자체는 등장 모션이 opacity 를 inline 으로 쓰므로 안쪽만 흐리게 */
+	.ledger:has(> li:hover, > li:focus-within) > li:not(:hover, :focus-within) > * {
+		opacity: 0.55;
+	}
+	.l-head:hover .l-name,
+	.l-head:focus-visible .l-name {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+	.side-preview {
+		display: none;
+	}
+	@media (min-width: 1100px) {
+		.side-preview {
+			display: block;
+			position: relative;
 		}
-		.side {
-			display: grid;
-			grid-template-columns: 88px minmax(0, 1fr);
-			column-gap: 1.25rem;
-			align-items: start;
+		.preview {
+			position: absolute;
+			top: 0;
+			left: 64px;
+			right: 0;
+			transition: transform 360ms var(--ease-out);
 		}
-		.photo {
-			grid-row: 1 / span 4;
-			width: 88px;
-			height: 88px;
-			margin: 0;
-		}
-		.title {
-			margin-top: 0.6rem;
-		}
-		.intro,
-		.contact,
-		.toc {
-			grid-column: 1 / -1;
-		}
-		.intro {
-			margin-top: 1.1rem;
-		}
-		.contact {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.35rem 1.4rem;
-			margin-top: 0.9rem;
-		}
-		.contact li + li {
-			margin-top: 0;
-		}
-		.toc {
-			margin-top: 1.1rem;
-			padding-top: 0.8rem;
-		}
-		.toc ul {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.2rem 1.25rem;
+		.preview img {
+			aspect-ratio: 16 / 10;
+			object-fit: cover;
+			object-position: left top;
 		}
 	}
+	@media (max-width: 1099px) {
+		.ledger li:nth-child(-n + 3) .thumb {
+			display: block;
+		}
+	}
+
+	/* ---- AI 조교: 계기판. 왼쪽 판독, 오른쪽 측정 목록 ---- */
+	.meter {
+		margin-top: 36px;
+	}
+	@media (min-width: 1100px) {
+		.meter {
+			position: sticky;
+			top: 24px;
+		}
+	}
+	.ro-title {
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+	}
+	.ro-figs {
+		min-height: 64px;
+	}
+	.r-fig {
+		display: inline-flex;
+		flex-direction: column;
+		margin: 8px 28px 0 0;
+		vertical-align: top;
+	}
+	.r-fig b {
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: clamp(1.25rem, 0.9rem + 1vw, 1.75rem);
+		line-height: 1.15;
+		color: rgb(var(--black));
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.r-fig span {
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+	}
+	.r-model {
+		margin-top: 12px;
+		font-size: var(--s-small);
+		color: rgb(var(--gray-dark));
+	}
+	.seats {
+		display: grid;
+		grid-template-columns: repeat(20, minmax(0, 1fr));
+		gap: 3px;
+		margin-top: 24px;
+	}
+	.seats i {
+		display: block;
+		aspect-ratio: 1;
+		background: var(--seat);
+		transition: background-color 260ms ease;
+		transition-delay: calc(var(--i) * 6ms);
+	}
+	.seats i.on {
+		background: var(--accent);
+	}
+	.seats i.half {
+		background: var(--seat-half);
+	}
+	.m-note {
+		margin-top: 10px;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+	}
+	.bars {
+		margin-top: 24px;
+	}
+	.bar-row + .bar-row {
+		margin-top: 12px;
+	}
+	.bar-k {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+	}
+	.bar-k b {
+		color: rgb(var(--black));
+		font-variant-numeric: tabular-nums;
+	}
+	/* 막대 칸. 5초(25%)와 10초(50%)에 눈금 */
+	.bar {
+		position: relative;
+		display: block;
+		height: 12px;
+		margin-top: 4px;
+		background: var(--seat);
+	}
+	.bar::before,
+	.bar::after {
+		content: '';
+		position: absolute;
+		top: -3px;
+		bottom: -3px;
+		width: 2px;
+		background: rgb(var(--gray));
+		z-index: 1;
+	}
+	.bar::before {
+		left: 25%;
+	}
+	.bar::after {
+		left: 50%;
+	}
+	.bar i {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(var(--w) * 100%);
+		background: rgb(var(--black));
+		transition: width 480ms var(--ease-out);
+	}
+	/* 눈금 밖(20초 넘음): 끝을 잘라 보인다 */
+	.bar i.over::after {
+		content: '';
+		position: absolute;
+		right: 14px;
+		top: -2px;
+		bottom: -2px;
+		width: 5px;
+		background: var(--page-bg);
+		transform: skewX(-20deg);
+	}
+	.axis {
+		position: relative;
+		height: 2.8em;
+		margin-top: 6px;
+		font-size: var(--s-small);
+		line-height: 1.25;
+		color: rgb(var(--gray));
+		font-variant-numeric: tabular-nums;
+	}
+	.axis span {
+		position: absolute;
+		top: 0;
+		transform: translateX(-50%);
+		white-space: nowrap;
+	}
+	.axis span:first-child {
+		transform: none;
+	}
+	.axis span:last-child {
+		transform: translateX(-100%);
+	}
+	.axis .g {
+		text-align: center;
+		color: rgb(var(--black));
+	}
+	.runs-side {
+		min-width: 0;
+	}
+	.runs {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		min-width: 0;
+	}
+	.run-legend {
+		padding: 0;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+	}
+	.run-group {
+		margin-top: 20px;
+	}
+	.run-g {
+		margin-bottom: 6px;
+		font-weight: 600;
+		color: rgb(var(--black));
+	}
+	.run {
+		position: relative;
+		display: block;
+		padding: 8px 12px;
+		margin-top: 3px;
+		background: var(--surface);
+		cursor: pointer;
+		transition:
+			background-color 180ms ease,
+			color 180ms ease;
+	}
+	.run input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.run-name {
+		display: block;
+		font-weight: 600;
+		color: rgb(var(--black));
+	}
+	.run-sum {
+		display: block;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+		font-variant-numeric: tabular-nums;
+	}
+	.run:hover {
+		background: var(--line-soft);
+	}
+	.run:has(input:checked) {
+		background: rgb(var(--black));
+	}
+	.run:has(input:checked) .run-name,
+	.run:has(input:checked) .run-sum {
+		color: var(--page-bg);
+	}
+	.run:has(input:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.tutor-fig {
+		margin-top: 40px;
+	}
+	.tutor-fig img {
+		max-width: 424px;
+	}
+
+	/* ---- 장애 기록: 서비스별 두 끝 행 ---- */
+	.group {
+		margin-top: 56px;
+	}
+	.g-word {
+		font-family: var(--font-sans);
+		font-size: 1.0625rem;
+		font-weight: 600;
+		letter-spacing: 0;
+		color: rgb(var(--gray));
+	}
+	.posts {
+		margin-top: 6px;
+	}
+	.posts a {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 28px;
+		padding: 9px 0;
+		color: rgb(var(--black));
+		text-decoration: none;
+	}
+	.p-date {
+		padding-top: 2px;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.posts a:hover .p-title,
+	.posts a:focus-visible .p-title {
+		text-decoration: underline;
+		text-underline-offset: 0.22em;
+	}
+	.group .side img {
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		object-position: left top;
+	}
+
+	/* ---- 경력: 한 번의 면 바꿈 ---- */
+	#about {
+		margin-top: var(--gap);
+		padding-block: 120px;
+		background: var(--surface);
+	}
+	#about .col {
+		margin-top: 32px;
+	}
+	@media (min-width: 1100px) {
+		#about .col {
+			margin-top: 0;
+		}
+	}
+	.job + .job {
+		margin-top: 32px;
+	}
+	.job-head,
+	.two-end {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 24px;
+	}
+	.job-head b {
+		color: rgb(var(--black));
+	}
+	.job-head span,
+	.two-end .v {
+		flex: none;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+		font-variant-numeric: tabular-nums;
+	}
+	.job-role {
+		margin-top: 2px;
+	}
+	.job ul {
+		margin-top: 10px;
+		padding-left: 1.1em;
+		list-style: square;
+	}
+	.job li + li {
+		margin-top: 6px;
+	}
+	h3.sub {
+		font-size: var(--s-lead);
+		line-height: 1.3;
+		margin: 48px 0 18px;
+	}
+	.facts .fact:first-child h3.sub {
+		margin-top: 6px;
+	}
+	.two-end {
+		padding: 5px 0;
+	}
+	.skills dt {
+		margin-top: 14px;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+	}
+	.skills dt:first-of-type {
+		margin-top: 0;
+	}
+	.skills dd b {
+		font-weight: 700;
+		color: rgb(var(--black));
+	}
+
+	/* ---- 연락 ---- */
+	.button {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 20px;
+		background: var(--accent);
+		color: #fff;
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			transform 140ms var(--ease-out),
+			background-color 180ms ease;
+	}
+	.button:hover {
+		background: var(--accent-dark);
+	}
+	.button:active {
+		transform: scale(0.97);
+	}
+	.c-action {
+		margin-top: 32px;
+	}
+	.contact-side {
+		display: flex;
+		gap: 28px;
+		align-items: flex-start;
+	}
+	.contact-side .c-portrait {
+		flex: none;
+		width: 160px;
+		height: 160px;
+	}
+	.c-links a {
+		display: block;
+		margin-top: 8px;
+		color: rgb(var(--black));
+		text-decoration: underline;
+		text-underline-offset: 0.22em;
+		transition: color 180ms ease;
+	}
+	.c-links a:first-child {
+		margin-top: 0;
+	}
+	.c-links a:hover {
+		color: var(--accent);
+	}
+	.c-where {
+		margin-top: 16px;
+		font-size: var(--s-small);
+		color: rgb(var(--gray));
+	}
+
+	/* ---- 태블릿 ---- */
+	@media (max-width: 1099px) {
+		.group .side,
+		.runs-side {
+			margin-top: 32px;
+		}
+		.zone > .col,
+		.side {
+			max-width: none;
+		}
+	}
+	@media (min-width: 600px) and (max-width: 1099px) {
+		#contact {
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: 48px;
+		}
+		#contact .side {
+			margin-top: 0;
+		}
+		.contact-side {
+			flex-direction: column;
+			gap: 20px;
+		}
+		.contact-side .c-portrait {
+			width: 128px;
+			height: 128px;
+		}
+	}
+
+	/* ---- 휴대폰 ---- */
 	@media (max-width: 599px) {
-		.rows > * {
-			grid-template-columns: minmax(0, 1fr);
+		.hero {
+			padding-bottom: 64px;
 		}
-		.rows:not(.tight) .when {
-			margin-bottom: 0.1rem;
+		.hero h1 {
+			margin-top: 40px;
+			font-size: 8vw;
 		}
-		.rows.tight > * {
-			grid-template-columns: 5.6rem minmax(0, 1fr);
-			column-gap: 0.9rem;
+		.lede {
+			margin-top: 24px;
+			font-size: 1.0625rem;
 		}
-		.rows.tight dt.when {
+		.doors {
+			gap: 14px;
+			margin-top: 40px;
+		}
+		.door {
+			width: calc((100% - 14px) / 2);
+			max-width: 168px;
+		}
+		.door-name {
+			margin-top: 12px;
+			font-size: 1.0625rem;
+		}
+		.door-line {
+			font-size: 1rem;
+		}
+		.l-head {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.l-desc :global(strong) {
 			white-space: normal;
 		}
-		.rows.tight > * + * {
-			margin-top: 0.7rem;
+		.ledger > li {
+			padding: 22px 0;
+		}
+		.l-role {
+			grid-column: 1 / -1;
+			grid-row: 3;
+			padding-top: 0;
+		}
+		.l-year {
+			grid-column: 2;
+			grid-row: 2;
+		}
+		.l-name {
+			grid-row: 2;
+		}
+		.ledger .thumb {
+			grid-row: 1;
+		}
+		.r-fig {
+			margin-right: 24px;
+		}
+		.posts a {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 12px 0;
+		}
+		.job-head,
+		.two-end {
+			flex-wrap: wrap;
+			column-gap: 12px;
+			row-gap: 0;
+		}
+		.contact-side {
+			gap: 20px;
+		}
+		.contact-side .c-portrait {
+			width: 96px;
+			height: 96px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.home *,
+		.hero * {
+			transition-duration: 1ms !important;
+			transition-delay: 0ms !important;
 		}
 	}
 </style>
