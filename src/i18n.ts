@@ -7,7 +7,7 @@ export const languages: Record<Lang, string> = { ko: '한국어', en: 'EN' };
 export const ui = {
 	ko: {
 		role: 'Infrastructure / SRE',
-		tagline: '교내 서비스 5개 운영 중, 그중 4개는 개발에도 참여',
+		tagline: '교내 서비스 5개 개발, 운영',
 		projects: 'Projects',
 		writing: 'Writing',
 		viewAll: '전체 보기 →',
@@ -23,7 +23,7 @@ export const ui = {
 	en: {
 		role: 'Infrastructure / SRE',
 		tagline:
-			'Running five campus services, and helped build four of them',
+			'Building and running five campus services',
 		projects: 'Projects',
 		writing: 'Writing',
 		viewAll: 'View all →',

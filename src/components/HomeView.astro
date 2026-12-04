@@ -24,8 +24,8 @@ const wroteUp = { ko: '글로 정리', en: 'wrote it up' };
 const hero = {
 	title: { ko: '인프라 / SRE', en: 'Infrastructure / SRE' },
 	lede: {
-		ko: '부산대 AI융합교육원 연구원. 교내 서비스 5개 운영 중, 그중 4개는 개발에도 참여',
-		en: 'Researcher at the PNU AI Convergence Education Institute. Running five campus services, and helped build four of them',
+		ko: '부산대 AI융합교육원 연구원. 교내 서비스 5개 개발, 운영',
+		en: 'Researcher at the PNU AI Convergence Education Institute. Building and running five campus services',
 	},
 };
 
@@ -193,25 +193,39 @@ const work = [
 	{
 		slug: 'pickle',
 		name: 'Pickle',
-		role: { ko: '운영, 기관 관리자', en: 'Operations, organization admin' },
+		role: { ko: '운영(기관 관리자), 개발 참여', en: 'Operations (organization admin), development' },
 		period: { ko: '2026.10 - 현재', en: '2026.10 - present' },
 		cover: '/images/covers/pickle.webp',
 		w: 1600,
 		h: 1000,
 		cap: { ko: 'Pickle 관리자 대시보드', en: 'Pickle admin dashboard' },
 		desc: {
-			ko: '학생에게 가상 서버와 교내 LLM API를 나눠 주는 교내 클라우드. 개발은 개발팀, 운영 담당. <strong>교과 연계 AI 요청 3,095건</strong>(2026.09-10), <strong>연계 교과 5개</strong>, 수업 요청의 토큰 기준 85.3%를 교내 모델이 처리(개발팀 집계)',
-			en: 'Campus cloud that gives students virtual servers and a campus LLM API. Built by the dev team; I run it. <strong>3,095 course-linked AI requests</strong> (2026.09-10), <strong>5 linked courses</strong>, 85.3% of class request tokens served by the campus model (dev team figures)',
+			ko: '학생에게 가상 서버와 교내 LLM API를 나눠 주는 교내 클라우드. 기관 관리자로 운영하며 개발에도 참여. <strong>교과 연계 AI 요청 3,095건</strong>(2026.09-10), <strong>연계 교과 5개</strong>, 수업 요청의 토큰 기준 85.3%를 교내 모델이 처리(개발팀 집계)',
+			en: 'Campus cloud that gives students virtual servers and a campus LLM API. I run it as organization admin and take part in development. <strong>3,095 course-linked AI requests</strong> (2026.09-10), <strong>5 linked courses</strong>, 85.3% of class request tokens served by the campus model (dev team figures)',
 		},
 		fixes: [
 			{
 				p: {
-					ko: '승인 담당자가 하드웨어 한계를 모른 채 VM과 LLM 키를 승인',
-					en: 'Approvers granted VMs and LLM keys without knowing the hardware limits',
+					ko: '수업별 학생들의 AI, 서버 사용량을 볼 관리자 화면이 없음',
+					en: 'No admin view of how much AI and server time each class was using',
 				},
 				f: {
-					ko: '남은 vCPU 합계와 동시 사용자 수 기준 승인 가이드 작성, 남은 자원 표시 기능을 개발팀에 요청',
-					en: 'Wrote approval guidelines based on remaining vCPUs and concurrent users, and asked the dev team for a remaining-capacity view',
+					ko: '교과 워크스페이스 사용 리포트 API(Spring Boot)와 관리자 화면(React) 개발, 확인이 필요한 학생을 상태별로 묶음(리뷰 중)',
+					en: 'Built a per-course usage report API (Spring Boot) and admin screen (React) that groups students who need attention by status (in review)',
+				},
+			},
+			{
+				p: { ko: '교내 모델(vLLM)의 응답 속도', en: 'Response speed of the campus model (vLLM)' },
+				f: {
+					ko: 'MTP 추측 디코딩 적용. 실제형 요청 수락률 78%, 동시 8명 266에서 319 tok/s. 긴 입력에서는 느려져 수락률 60%를 되돌림 기준으로 정함',
+					en: 'Turned on MTP speculative decoding: 78% acceptance on realistic requests, 266 to 319 tok/s at 8 users. Long inputs got slower, so 60% acceptance is the rollback line',
+				},
+			},
+			{
+				p: { ko: 'vLLM 처리량이 동시 8개에서 포화', en: 'vLLM throughput saturated at 8 concurrent requests' },
+				f: {
+					ko: '키 하나가 슬롯을 다 잡지 않게 키별 기본 동시 요청 8에서 4, 분당 요청 600에서 120으로',
+					en: 'Cut the default per-key limits from 8 to 4 concurrent and from 600 to 120 requests a minute, so one key cannot take every slot',
 				},
 			},
 			{
@@ -445,14 +459,14 @@ const experience = [
 				'AIPMS: 팀원과 둘이 개발해 8월 오픈, 9월부터 단독 운영 (가입자 498명)',
 				'PNUAICMS: AI기업 산학협력 관리 시스템 단독 개발, 운영 (관리 기업 208개, 학생 1,002명)',
 				'AI역량지원시스템: 부트캠프 수강 신청, 이수 심사 기능 개발 참여, 운영 장애 복구 (수강 신청 212건)',
-				'Pickle: 교내 클라우드와 LLM 서비스 기관 관리자. 승인 기준, 용량 산정, 장애 대응',
+				'Pickle: 교내 클라우드와 LLM 서비스 기관 관리자. 승인 기준, 용량 산정, 장애 대응, 수업 리포트 개발, vLLM 추측 디코딩 적용',
 			],
 			en: [
 				'Code Place: lead a 3-person team, own the multi-node K3s infrastructure and the backend, planned and built a local-LLM AI tutor',
 				'AIPMS: co-built with a teammate and opened in August, run alone since September (498 users)',
 				'PNUAICMS: built and run the AI industry partnership system on my own (208 companies, 1,002 students)',
 				'AI Competency Support System: contributed bootcamp enrollment and completion-review features, recovered a production incident (212 enrollments)',
-				'Pickle: organization admin for the campus cloud and LLM service, covering approval policy, capacity planning and incident response',
+				'Pickle: organization admin for the campus cloud and LLM service: approval policy, capacity planning, incident response, a course usage report, and speculative decoding on vLLM',
 			],
 		},
 	},

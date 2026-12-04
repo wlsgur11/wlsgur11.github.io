@@ -12,7 +12,7 @@ export const PROFILE = {
 	nameEn: 'Jinhyeok Moon',
 	role: 'Infrastructure / SRE',
 	tagline:
-		'교내 서비스 5개 운영 중, 그중 4개는 개발에도 참여',
+		'교내 서비스 5개 개발, 운영',
 	email: 'jk2742000@gmail.com',
 	github: 'https://github.com/wlsgur11',
 	githubHandle: 'wlsgur11',
