@@ -82,8 +82,8 @@ const work = [
 					en: 'PostgreSQL WAL pile-up: a disconnected standby’s replication slot held WAL until the disk filled',
 				},
 				f: {
-					ko: `복구, 그 과정에서 2일치 데이터 유실. 원인과 복구 과정을 ${post('code-place-cnpg-wal-data-loss', wroteUp)}`,
-					en: `Recovered the cluster, losing two days of data on the way; ${post('code-place-cnpg-wal-data-loss', wroteUp)}`,
+					ko: `복구, 그 과정에서 2주치 데이터 유실. 원인과 복구 과정을 ${post('code-place-cnpg-wal-data-loss', wroteUp)}`,
+					en: `Recovered the cluster, losing two weeks of data on the way; ${post('code-place-cnpg-wal-data-loss', wroteUp)}`,
 				},
 			},
 		],
@@ -338,7 +338,7 @@ const runGroups: { name: T; items: Run[] }[] = [
 					{ k: 'ttft', v: 0.3588, d: '359ms' },
 					{ k: 'done', v: 3.33, d: '3.33초' },
 				],
-				note: { ko: '대회처럼 모두 같은 문제를 푸는 조건. 2,773건, 실패 0, RPS 29.7', en: 'Like a contest where everyone solves the same problems. 2,773 requests, 0 failures, RPS 29.7' },
+				note: { ko: '대회처럼 모두 같은 문제를 푸는 조건. 5분 2,773건, 실패 0', en: 'Like a contest where everyone solves the same problems. 2,773 requests in 5 min, 0 failures' },
 			},
 			{
 				id: 'h-100',
@@ -381,7 +381,7 @@ const runGroups: { name: T; items: Run[] }[] = [
 					{ k: 'ttftp95', v: 13, d: '13초' },
 					{ k: 'done', v: 19.898, d: '19.898초' },
 				],
-				note: { ko: '1,300건, 실패 0, RPS 10', en: '1,300 requests, 0 failures, RPS 10' },
+				note: { ko: '5분 1,300건, 실패 0', en: '1,300 requests in 5 min, 0 failures' },
 			},
 		],
 	},

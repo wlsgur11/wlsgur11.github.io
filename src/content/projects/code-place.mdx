@@ -18,12 +18,12 @@ highlight:
 badge: '실서비스'
 badgeEn: 'Production'
 summary:
-  - '부산대 교양필수 수업에 실제 쓰이는 온라인 저지(OJ), 실사용자 약 800명. 인프라, 백엔드를 맡아 3인 팀을 리딩했습니다.'
-  - '로컬 LLM(vLLM) 기반 AI 조교를 기획, 개발하고, Locust 부하 테스트로 동접 30명을 3초 안에 처리하도록 서빙을 최적화했습니다.'
+  - '부산대 교양필수 수업에 실제 쓰이는 온라인 저지(OJ), 누적 가입 932명. 인프라, 백엔드를 맡아 3인 팀을 리딩했습니다.'
+  - '로컬 LLM(vLLM) 기반 AI 조교를 기획, 개발하고, Locust 부하 테스트로 서빙을 최적화해 동접 30명 평균 2.9초, 실패 0건을 냈습니다.'
   - 'K3s 클러스터를 직접 운영하며 크래시루프, CNPG WAL 폭주 같은 실서비스 장애를 근본 원인까지 진단, 복구했습니다.'
 summaryEn:
-  - 'A production Online Judge used in PNU’s mandatory course (about 800 users). Owned infra & backend and led a 3-person team.'
-  - 'Designed and built a local-LLM (vLLM) AI tutor, tuned via Locust load tests to serve 30 concurrent users within 3 seconds.'
+  - 'A production Online Judge used in PNU’s mandatory course (932 registered students). Owned infra & backend and led a 3-person team.'
+  - 'Designed and built a local-LLM (vLLM) AI tutor, tuned via Locust load tests to 2.9 s average at 30 concurrent users with zero failures.'
   - 'Ran the K3s cluster directly, diagnosing production incidents (crash-loops, a CNPG WAL runaway) down to root cause.'
 stack:
   - Django 3.2→5.2
@@ -47,13 +47,13 @@ draft: false
 
 ## 플랫폼 소개
 
-**Code Place**는 부산대학교의 공식 온라인 저지(Online Judge) 플랫폼으로, 약 **800명의 실사용자**가 프로그래밍 실습과 수업 과제에 사용하고 있습니다. 교양필수 과목 **기초컴퓨터프로그래밍**의 실습 환경으로 실제 운영되며, 오픈소스 [QingdaoU OJ](https://github.com/QingdaoU/OnlineJudge)를 기반으로 부산대 환경에 맞춰 재구축했습니다.
+**Code Place**는 부산대학교의 공식 온라인 저지(Online Judge) 플랫폼으로, 누적 **932명의 학생**이 프로그래밍 실습과 수업 과제에 사용하고 있습니다. 교양필수 과목 **기초컴퓨터프로그래밍**의 실습 환경으로 실제 운영되며, 오픈소스 [QingdaoU OJ](https://github.com/QingdaoU/OnlineJudge)를 기반으로 부산대 환경에 맞춰 재구축했습니다.
 
 부산대 AI융합교육원 **SW조교**(2026.02부터)를 거쳐 **연구원**(2026.08부터)으로서, 플랫폼 유지보수, 기능 개발, 운영 트러블슈팅, 그리고 AI 조교 개발에 참여했습니다. 팀은 8명, 그중 **3인 개발팀을 리딩**하며 인프라/DevOps와 백엔드 주요 기능을 맡았습니다.
 
 ## 주요 기여
 
-- 실사용자 약 800명이 쓰는 부산대 공식 OJ의 유지보수, 기능 개발, 운영 이슈 대응
+- 누적 가입 932명인 부산대 공식 OJ의 유지보수, 기능 개발, 운영 이슈 대응
 - k3s 기반 멀티 노드 환경에서 배포, 런타임 이슈 진단
 - 서비스 안정성에 영향을 주는 Longhorn 스토리지, 컨테이너 오케스트레이션 문제 조사
 - 로그, 쿠버네티스 리소스, 서비스 동작을 함께 분석하며 안정적인 운영 지원
@@ -99,6 +99,6 @@ draft: false
 
 ## 배운 점
 
-이 경험은 **실사용자가 있는 서비스를 맡는다는 것의 책임감**을 알게 해주었습니다. 서버나 인프라 문제로 플랫폼이 멈추면 약 800명의 학생이 즉시 실습과 과제에 영향을 받습니다. 그래서 안정적인 배포, 인프라 트러블슈팅, 관측성(observability), 스토리지 신뢰성, 그리고 프로덕션 환경에서의 신중한 기능 개발이 왜 중요한지를 현장에서 익혔습니다.
+이 경험은 **실사용자가 있는 서비스를 맡는다는 것의 책임감**을 알게 해주었습니다. 서버나 인프라 문제로 플랫폼이 멈추면 수업을 듣는 학생들이 즉시 실습과 과제에 영향을 받습니다. 그래서 안정적인 배포, 인프라 트러블슈팅, 관측성(observability), 스토리지 신뢰성, 그리고 프로덕션 환경에서의 신중한 기능 개발이 왜 중요한지를 현장에서 익혔습니다.
 
 관련 트러블슈팅과 운영 기록은 [블로그](/blog/)에 정리해 두었습니다.

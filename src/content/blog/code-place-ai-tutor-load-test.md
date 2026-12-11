@@ -218,7 +218,7 @@ GPU부터 붙였다. `nvidia-container-toolkit` 설치 후 `containerd`의 low-l
 그다음엔 환경변수 이름이 충돌했다. vLLM 파드가 이 에러로 죽었다.
 
 ```
-ValueError: VLLM_PORT 'tcp://10.43.75.188:8000' appears to be a URI
+ValueError: VLLM_PORT 'tcp://10.43.x.x:8000' appears to be a URI
 ```
 
 쿠버네티스는 서비스 이름이 `vllm`이면 같은 네임스페이스 파드에 `VLLM_PORT=tcp://<IP>:<PORT>`를 자동 주입한다(서비스 디스커버리). 그런데 vLLM 소프트웨어도 내부적으로 숫자 포트를 기대하는 `VLLM_PORT`를 쓴다. 이름이 겹친 것이다. 매니페스트에 값을 명시하고 `runtimeClassName: nvidia`를 붙여 해결했다.
