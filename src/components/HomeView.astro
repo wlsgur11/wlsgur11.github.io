@@ -151,8 +151,8 @@ const work = [
 			{
 				p: { ko: '교내 모델(vLLM)의 응답 속도', en: 'Response speed of the campus model (vLLM)' },
 				f: {
-					ko: 'MTP 추측 디코딩 적용. 실제형 요청 수락률 78%, 동시 8명 266에서 319 tok/s. 긴 입력에서는 느려져 수락률 60%를 되돌림 기준으로 정함',
-					en: 'Turned on MTP speculative decoding: 78% acceptance on realistic requests, 266 to 319 tok/s at 8 users. Long inputs got slower, so 60% acceptance is the rollback line',
+					ko: 'MTP 추측 디코딩 적용. 실제형 요청 수락률 약 80%, 같은 요청 기준 동시 8명 259에서 317 tok/s. 긴 입력에서는 느려져 수락률 60%를 되돌림 기준으로 정함',
+					en: 'Turned on MTP speculative decoding: about 80% acceptance on realistic requests, 259 to 317 tok/s at 8 users on the same requests. Long inputs got slower, so 60% acceptance is the rollback line',
 				},
 			},
 			{
