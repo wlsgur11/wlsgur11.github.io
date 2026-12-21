@@ -27,6 +27,7 @@ export const PROJECT_LABELS: Record<string, string> = {
 	'code-place': 'Code Place',
 	'pnu-modu': 'PNU-Modu',
 	pnuaicms: 'PNUAICMS',
+	pickle: 'Pickle',
 	simlog: 'SimLog',
 };
 
